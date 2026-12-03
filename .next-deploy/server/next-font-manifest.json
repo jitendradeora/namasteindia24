@@ -1,0 +1,59 @@
+{
+  "app": {
+    "[project]/src/app/[slug]/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/_not-found/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/about-me/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/about-us/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/blogs/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/contact-us/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/faq/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/india-tour/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/nepal-tour/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/our-gallery/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/privacy-policy/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ],
+    "[project]/src/app/terms-and-conditions/page": [
+      "static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2",
+      "static/media/b83a6b6f7e32c9fb-s.p.0waiv1vizwwb5.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}

@@ -1,7 +1,16 @@
-import { LegalView, legalMetadata } from "@/components/pages/LegalView"
+import type { Metadata } from "next"
+import { LegalView } from "@/components/pages/LegalView"
+import { pageMetadata } from "@/lib/seo"
+import { getTermsPage } from "@/lib/wp/pages"
 
-export const metadata = legalMetadata("terms")
+export const revalidate = 60
 
-export default function TermsPage() {
-  return <LegalView kind="terms" />
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getTermsPage()
+  return pageMetadata(page.seo)
+}
+
+export default async function TermsPage() {
+  const page = await getTermsPage()
+  return <LegalView page={page} />
 }

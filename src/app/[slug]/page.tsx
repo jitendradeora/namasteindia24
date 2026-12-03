@@ -3,37 +3,36 @@ import { notFound } from "next/navigation"
 import { BlogArticle } from "@/components/pages/BlogArticle"
 import { TourView } from "@/components/pages/TourView"
 import { pageMetadata } from "@/lib/seo"
-import { blogPost } from "@/lib/siteContent"
-import { getTour, tours } from "@/lib/tours"
+import { getJournalArticle, getJournalPage } from "@/lib/wp/pages"
+import { getCmsTour, getTourSlugs } from "@/lib/wp/tours"
 
 type Props = { params: Promise<{ slug: string }> }
 
-export function generateStaticParams() {
-  return [...tours.map((tour) => ({ slug: tour.slug })), { slug: blogPost.slug }]
-}
+export const revalidate = 60
 
-export const dynamicParams = false
+export async function generateStaticParams() {
+  const [slugs, journal] = await Promise.all([
+    getTourSlugs().catch(() => []),
+    getJournalPage().catch(() => null),
+  ])
+  return [
+    ...slugs.map((slug) => ({ slug })),
+    ...(journal?.entries.map((entry) => ({ slug: entry.slug })) ?? []),
+  ]
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const tour = getTour(slug)
+  const tour = await getCmsTour(slug)
   if (tour) {
-    return pageMetadata({
-      title: tour.title,
-      description: tour.description,
-      path: `/${tour.slug}/`,
-      image: tour.hero,
-    })
+    return pageMetadata({ ...tour.seo, type: "website" })
   }
-  if (slug === blogPost.slug) {
+  const article = await getJournalArticle(slug)
+  if (article) {
     return pageMetadata({
-      title: blogPost.title,
-      description:
-        "Plan a Nepal trip with the best time to go, Kathmandu, Pokhara, Chitwan, budgets, and how to pair Nepal with an India tour.",
-      path: `/${blogPost.slug}/`,
-      image: "/images/nepal-trip-planning-guide.webp",
+      ...article.seo,
       type: "article",
-      publishedTime: blogPost.date,
+      publishedTime: article.date,
     })
   }
   return { title: "Page not found", robots: { index: false, follow: false } }
@@ -41,8 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SlugPage({ params }: Props) {
   const { slug } = await params
-  const tour = getTour(slug)
+  const tour = await getCmsTour(slug)
   if (tour) return <TourView tour={tour} />
-  if (slug === blogPost.slug) return <BlogArticle />
+  const article = await getJournalArticle(slug)
+  if (article) return <BlogArticle article={article} />
   notFound()
 }

@@ -1631,8 +1631,15 @@ footer {
 .contact form label:nth-of-type(4),
 .contact form label:nth-of-type(7),
 .contact form .button,
+.contact form .turnstile-field,
 .form-note {
   grid-column: span 2;
+}
+.turnstile-field {
+  min-height: 68px;
+}
+.newsletter .turnstile-field {
+  margin-top: 12px;
 }
 .contact input,
 .contact select,
@@ -1658,6 +1665,42 @@ footer {
   color: var(--forest);
   font-size: 12px;
   text-align: center;
+}
+.enquiry-thanks {
+  background: var(--cream);
+  padding: 56px 40px;
+  text-align: center;
+}
+.enquiry-thanks h3 {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.15;
+  margin-top: 10px;
+}
+.enquiry-thanks p:not(.eyebrow) {
+  color: var(--muted);
+  max-width: 360px;
+  margin: 16px auto 0;
+}
+.enquiry-thanks .button {
+  margin: 28px 8px 0;
+}
+.button-quiet {
+  background: transparent;
+  color: var(--forest);
+  border: 1px solid #d8d3c8;
+}
+.button-quiet:hover {
+  background: #fff;
+  color: var(--forest);
+}
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 .journal-page {
   background: var(--cream);
@@ -2073,7 +2116,8 @@ footer {
   .legal-layout {
     gap: 35px;
   }
-  .contact form {
+  .contact form,
+  .enquiry-thanks {
     padding: 25px;
     display: block;
   }

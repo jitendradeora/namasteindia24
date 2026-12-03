@@ -1,15 +1,16 @@
 import type { Metadata } from "next"
 import { AboutView } from "@/components/pages/AboutView"
 import { pageMetadata } from "@/lib/seo"
+import { getAboutPage } from "@/lib/wp/pages"
 
-export const metadata: Metadata = pageMetadata({
-  title: "About Us",
-  description:
-    "Namaste India Tour & Travels crafts journeys through Rajasthan and India, with personal itineraries, transparent pricing, and round-the-clock support.",
-  path: "/about-us/",
-  image: "/images/ab-ni24-1.png",
-})
+export const revalidate = 60
 
-export default function AboutPage() {
-  return <AboutView />
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getAboutPage()
+  return pageMetadata(page.seo)
+}
+
+export default async function AboutPage() {
+  const page = await getAboutPage()
+  return <AboutView page={page} />
 }

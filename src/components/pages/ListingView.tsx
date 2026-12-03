@@ -1,30 +1,20 @@
 import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
 import { SITE_URL } from "@/lib/site"
-import { tours } from "@/lib/tours"
+import type { TourCategoryPage } from "@/lib/wp/tours"
 import { JsonLd } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import { TourCard } from "@/components/TourCard"
 
-export function ListingView({ nepal = false }: { nepal?: boolean }) {
-  const shown = nepal ? tours.filter((tour) => tour.region === "India & Nepal") : tours
-  const path = nepal ? "/nepal-tour/" : "/india-tour/"
-  const title = nepal ? "India & Nepal Tours" : "India Tour Packages"
-  const description = nepal
-    ? "Explore India and Nepal journeys with Himalayan lakes, jungle safaris, Kathmandu Valley and North India’s heritage cities."
-    : "Browse private and small-group India tour packages, from Rajasthan and Gujarat to North India, the Taj Mahal and Varanasi."
-
+export function ListingView({ page }: { page: TourCategoryPage }) {
   return (
     <SiteShell>
       <PageHero
         eyebrow="Handpicked journeys"
-        title={`${nepal ? "Nepal" : "India"} tours, made personal`}
-        copy={
-          nepal
-            ? "Himalayan landscapes and living heritage, paired with a thoughtfully paced journey through India."
-            : "Royal cities, sacred rivers, wildlife and everyday culture—explored with people who call India home."
-        }
-        image={nepal ? "/images/NI6-1.jpg" : "/images/tm-copy.jpg"}
+        title={page.heading}
+        copy={page.description}
+        image={page.image}
+        alt={page.imageAlt}
       />
       <section className="inner-section">
         <div className="container">
@@ -36,7 +26,7 @@ export function ListingView({ nepal = false }: { nepal?: boolean }) {
             <p>Book an itinerary as shown or tailor it around your own pace and interests.</p>
           </div>
           <div className="tour-grid">
-            {shown.map((tour) => (
+            {page.tours.map((tour) => (
               <TourCard key={tour.slug} tour={tour} />
             ))}
           </div>
@@ -44,15 +34,15 @@ export function ListingView({ nepal = false }: { nepal?: boolean }) {
       </section>
       <JsonLd
         data={jsonGraph(
-          webPage({ name: title, path, description }),
+          webPage({ name: page.name, path: page.path, description: page.description }),
           breadcrumb([
             { name: "Home", path: "/" },
-            { name: nepal ? "Nepal tours" : "India tours", path },
+            { name: page.name, path: page.path },
           ]),
           {
             "@type": "ItemList",
-            name: title,
-            itemListElement: shown.map((tour, index) => ({
+            name: page.name,
+            itemListElement: page.tours.map((tour, index) => ({
               "@type": "ListItem",
               position: index + 1,
               name: tour.name,

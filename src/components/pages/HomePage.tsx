@@ -1,14 +1,10 @@
-import Link from "next/link"
-import { benefits, homeFaqs, reviews } from "@/lib/content"
-import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
-import { SITE_URL } from "@/lib/site"
-import { tours } from "@/lib/tours"
 import { CoverImage } from "@/components/CoverImage"
 import { NewsletterForm } from "@/components/NewsletterForm"
 import { FaqList } from "@/components/FaqList"
 import { JsonLd } from "@/components/JsonLd"
 import { SiteShell } from "@/components/SiteShell"
 import { TourCard } from "@/components/TourCard"
+import { CmsLink } from "@/components/CmsLink"
 import {
   ArrowRightIcon,
   CrosshairIcon,
@@ -17,6 +13,9 @@ import {
   SupportIcon,
   TargetIcon,
 } from "@/components/icons"
+import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
+import { SITE_URL } from "@/lib/site"
+import type { HomePageContent } from "@/lib/wp/content"
 
 const benefitIcons = {
   crosshair: CrosshairIcon,
@@ -25,60 +24,56 @@ const benefitIcons = {
   target: TargetIcon,
 }
 
-const description =
-  "Discover tailor-made private tours and small-group journeys across India and Nepal with local experts, authentic experiences and 24/7 support."
+export function HomePage({ home, whatsapp }: { home: HomePageContent; whatsapp: string }) {
+  const faqItems = home.faq.items.map((item) => [item.question, item.answer] as const)
 
-export function HomePage() {
   return (
     <SiteShell variant="home">
       <section className="hero" id="home">
-        <CoverImage
-          src="/images/rj-copy.jpg"
-          alt="Rajasthan tour experience for families"
-          priority
-          className="hero-cover"
-          sizes="100vw"
-        />
+        {home.hero.image ? (
+          <CoverImage
+            src={home.hero.image.url}
+            alt={home.hero.image.alt}
+            priority
+            className="hero-cover"
+            sizes="100vw"
+          />
+        ) : null}
         <div className="shade" />
         <div className="container hero-content">
-          <p className="eyebrow light">Travel with heart. Discover with soul.</p>
+          {home.hero.eyebrow ? <p className="eyebrow light">{home.hero.eyebrow}</p> : null}
           <h1>
-            India, deeply felt.
-            <br />
-            Journeys, beautifully made.
+            {home.hero.title}
+            {home.hero.titleLine2 ? (
+              <>
+                <br />
+                {home.hero.titleLine2}
+              </>
+            ) : null}
           </h1>
-          <p className="lead">
-            Tailor-made private tours and vibrant group adventures, crafted by local
-            experts with 15+ years of experience.
-          </p>
+          {home.hero.copy ? <p className="lead">{home.hero.copy}</p> : null}
           <div className="hero-actions">
-            <a className="button" href="#tours">
-              Explore our journeys <ArrowRightIcon size={16} />
-            </a>
-            <Link className="underlink" href="/contact-us/?type=Tailor-made%20tour">
-              Create a custom trip <ArrowRightIcon size={16} />
-            </Link>
+            {home.hero.primaryCta.label ? (
+              <CmsLink className="button" href={home.hero.primaryCta.href}>
+                {home.hero.primaryCta.label} <ArrowRightIcon size={16} />
+              </CmsLink>
+            ) : null}
+            {home.hero.secondaryCta.label ? (
+              <CmsLink className="underlink" href={home.hero.secondaryCta.href}>
+                {home.hero.secondaryCta.label} <ArrowRightIcon size={16} />
+              </CmsLink>
+            ) : null}
           </div>
           <div className="proof">
-            <div>
-              <b>4.9</b>
-              <span>
-                <StarRating size={10} />
-                <small>Guest rating</small>
-              </span>
-            </div>
-            <div>
-              <b>15+</b>
-              <span>
-                <small>Years of local expertise</small>
-              </span>
-            </div>
-            <div>
-              <b>24/7</b>
-              <span>
-                <small>Support while you travel</small>
-              </span>
-            </div>
+            {home.hero.proof.map((item) => (
+              <div key={`${item.value}-${item.label}`}>
+                <b>{item.value}</b>
+                <span>
+                  {item.showStars ? <StarRating size={10} /> : null}
+                  <small>{item.label}</small>
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -86,23 +81,18 @@ export function HomePage() {
       <section className="section intro" id="about">
         <div className="container split">
           <div>
-            <p className="eyebrow">Welcome to Namaste India 24</p>
-            <h2>Your local friends in India</h2>
+            {home.intro.eyebrow ? <p className="eyebrow">{home.intro.eyebrow}</p> : null}
+            <h2>{home.intro.heading}</h2>
           </div>
           <div className="copy">
-            <p>
-              We believe every journey should touch your heart, open your mind, and
-              leave you with stories that last a lifetime. We are more than a travel
-              agency—we are passionate travellers, storytellers, and your local friends
-              in India.
-            </p>
-            <p>
-              From Rajasthan’s majestic forts to the spiritual banks of the Ganges, we
-              take you beyond the usual routes to experience the real India.
-            </p>
-            <Link className="underlink dark" href="/about-us/">
-              Meet our story <ArrowRightIcon size={16} />
-            </Link>
+            {home.intro.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            {home.intro.linkLabel ? (
+              <CmsLink className="underlink dark" href={home.intro.linkUrl}>
+                {home.intro.linkLabel} <ArrowRightIcon size={16} />
+              </CmsLink>
+            ) : null}
           </div>
         </div>
       </section>
@@ -111,16 +101,13 @@ export function HomePage() {
         <div className="container">
           <div className="heading">
             <div>
-              <p className="eyebrow">Handpicked travel experiences</p>
-              <h2>Journeys worth taking</h2>
+              {home.toursHeading.eyebrow ? <p className="eyebrow">{home.toursHeading.eyebrow}</p> : null}
+              <h2>{home.toursHeading.heading}</h2>
             </div>
-            <p>
-              Thoughtfully curated with a balance of culture, comfort, and meaningful
-              exploration.
-            </p>
+            {home.toursHeading.copy ? <p>{home.toursHeading.copy}</p> : null}
           </div>
           <div className="tour-grid">
-            {tours.map((tour) => (
+            {home.tours.map((tour) => (
               <TourCard key={tour.slug} tour={tour} showPerPerson />
             ))}
           </div>
@@ -130,19 +117,20 @@ export function HomePage() {
       <section className="why">
         <div className="container split">
           <div>
-            <p className="eyebrow light">Why travel with us</p>
+            {home.why.eyebrow ? <p className="eyebrow light">{home.why.eyebrow}</p> : null}
             <h2>
-              Care in every detail.
-              <br />
-              Freedom in every day.
+              {home.why.heading}
+              {home.why.headingLine2 ? (
+                <>
+                  <br />
+                  {home.why.headingLine2}
+                </>
+              ) : null}
             </h2>
-            <p className="soft">
-              Every stay, experience and transfer is planned with authenticity and your
-              comfort in mind.
-            </p>
+            {home.why.copy ? <p className="soft">{home.why.copy}</p> : null}
           </div>
           <div className="benefits">
-            {benefits.map((benefit) => {
+            {home.why.benefits.map((benefit) => {
               const Icon = benefitIcons[benefit.icon]
               return (
                 <article key={benefit.title}>
@@ -162,12 +150,12 @@ export function HomePage() {
         <div className="container">
           <div className="heading center">
             <div>
-              <p className="eyebrow">Guest stories</p>
-              <h2>Travel memories that stay</h2>
+              {home.reviews.eyebrow ? <p className="eyebrow">{home.reviews.eyebrow}</p> : null}
+              <h2>{home.reviews.heading}</h2>
             </div>
           </div>
           <div className="review-grid">
-            {reviews.map((review) => (
+            {home.reviews.items.map((review) => (
               <blockquote key={review.name}>
                 <StarRating />
                 <p>“{review.quote}”</p>
@@ -184,55 +172,61 @@ export function HomePage() {
       <section className="section faqs">
         <div className="container faq-grid">
           <div>
-            <p className="eyebrow">Good to know</p>
-            <h2>Questions, answered</h2>
-            <p className="soft">
-              Still wondering about something? Our local team is always happy to help.
-            </p>
-            <Link className="underlink dark" href="/contact-us/">
-              Ask us anything <ArrowRightIcon size={16} />
-            </Link>
+            {home.faq.eyebrow ? <p className="eyebrow">{home.faq.eyebrow}</p> : null}
+            <h2>{home.faq.heading}</h2>
+            {home.faq.copy ? <p className="soft">{home.faq.copy}</p> : null}
+            {home.faq.linkLabel ? (
+              <CmsLink className="underlink dark" href={home.faq.linkUrl}>
+                {home.faq.linkLabel} <ArrowRightIcon size={16} />
+              </CmsLink>
+            ) : null}
           </div>
-          <FaqList items={homeFaqs} variant="home" />
+          <FaqList items={faqItems} variant="home" />
         </div>
       </section>
 
       <section className="final-cta">
-        <CoverImage
-          src="/images/vn1-copy-3.jpg"
-          alt="Spiritual sunrise on the banks of the Ganges in Varanasi"
-          sizes="100vw"
-        />
+        {home.closing.image ? (
+          <CoverImage src={home.closing.image.url} alt={home.closing.image.alt} sizes="100vw" />
+        ) : null}
         <div className="shade" />
         <div className="container">
-          <p className="eyebrow light">Your journey begins here</p>
+          {home.closing.eyebrow ? <p className="eyebrow light">{home.closing.eyebrow}</p> : null}
           <h2>
-            Ready to see India
-            <br />
-            your way?
+            {home.closing.heading}
+            {home.closing.headingLine2 ? (
+              <>
+                <br />
+                {home.closing.headingLine2}
+              </>
+            ) : null}
           </h2>
-          <p>
-            Tell us what inspires you. We’ll turn it into a journey that feels entirely
-            your own.
-          </p>
-          <Link className="button" href="/contact-us/">
-            Start planning <ArrowRightIcon size={16} />
-          </Link>
+          {home.closing.copy ? <p>{home.closing.copy}</p> : null}
+          {home.closing.buttonLabel ? (
+            <CmsLink className="button" href={home.closing.buttonUrl}>
+              {home.closing.buttonLabel} <ArrowRightIcon size={16} />
+            </CmsLink>
+          ) : null}
         </div>
       </section>
-      <NewsletterForm />
+      <NewsletterForm
+        eyebrow={home.newsletter.eyebrow}
+        heading={home.newsletter.heading}
+        copy={home.newsletter.copy}
+        whatsapp={whatsapp}
+      />
       <JsonLd
         data={jsonGraph(
           webPage({
-            name: "India & Nepal Tours",
+            name: home.seo.title,
             path: "/",
-            description,
+            description: home.seo.description,
           }),
           breadcrumb([{ name: "Home", path: "/" }]),
           {
             "@type": "ItemList",
-            name: "India and Nepal journeys",
-            itemListElement: tours.map((tour, index) => ({
+            name: home.toursHeading.heading || "Journeys",
+            itemListElement: home.tours.map((tour, index) => ({
               "@type": "ListItem",
               position: index + 1,
               name: tour.name,
@@ -241,13 +235,13 @@ export function HomePage() {
           },
           {
             "@type": "FAQPage",
-            mainEntity: homeFaqs.map(([name, text]) => ({
+            mainEntity: home.faq.items.map((item) => ({
               "@type": "Question",
-              name,
-              acceptedAnswer: { "@type": "Answer", text },
+              name: item.question,
+              acceptedAnswer: { "@type": "Answer", text: item.answer },
             })),
           },
-          ...reviews.map((review) => ({
+          ...home.reviews.items.map((review) => ({
             "@type": "Review",
             author: { "@type": "Person", name: review.name },
             reviewBody: review.quote,

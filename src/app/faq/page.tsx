@@ -1,67 +1,67 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { faqItems } from "@/lib/content"
-import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
-import { pageMetadata } from "@/lib/seo"
-import { ArrowRightIcon } from "@/components/icons"
+import { CmsLink } from "@/components/CmsLink"
 import { FaqList } from "@/components/FaqList"
 import { JsonLd } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
+import { ArrowRightIcon } from "@/components/icons"
+import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
+import { pageMetadata } from "@/lib/seo"
+import { getFaqPage } from "@/lib/wp/pages"
 
-const description =
-  "Answers about Namaste India 24 tours, bookings, custom itineraries, payments, changes and round-the-clock travel support."
+export const revalidate = 60
 
-export const metadata: Metadata = pageMetadata({
-  title: "Frequently Asked Questions",
-  description,
-  path: "/faq/",
-  image: "/images/tm-copy.jpg",
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getFaqPage()
+  return pageMetadata(page.seo)
+}
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const page = await getFaqPage()
+  const items = page.items.map((item) => [item.question, item.answer] as const)
+
   return (
     <SiteShell>
       <PageHero
-        eyebrow="Helpful answers"
-        title="Frequently asked questions"
-        copy="Everything you need to know before planning a journey with Namaste India 24."
-        image="/images/tm-copy.jpg"
+        eyebrow={page.hero.eyebrow}
+        title={page.hero.title}
+        copy={page.hero.copy}
+        image={page.hero.image.url}
+        alt={page.hero.image.alt}
       />
       <section className="inner-section faq-page">
         <div className="container faq-page-grid">
           <div>
-            <p className="eyebrow">Good to know</p>
-            <h2>Planning should feel simple.</h2>
-            <p>
-              If your question is not answered here, our Udaipur-based team is available
-              around the clock.
-            </p>
-            <Link className="button" href="/contact-us/">
-              Ask our team <ArrowRightIcon size={16} />
-            </Link>
+            {page.intro.eyebrow ? <p className="eyebrow">{page.intro.eyebrow}</p> : null}
+            <h2>{page.intro.heading}</h2>
+            {page.intro.copy ? <p>{page.intro.copy}</p> : null}
+            {page.intro.buttonLabel ? (
+              <CmsLink className="button" href={page.intro.buttonUrl}>
+                {page.intro.buttonLabel} <ArrowRightIcon size={16} />
+              </CmsLink>
+            ) : null}
           </div>
-          <FaqList items={faqItems} variant="page" />
+          <FaqList items={items} variant="page" />
         </div>
       </section>
       <JsonLd
         data={jsonGraph(
           {
             ...webPage({
-              name: "Frequently Asked Questions",
-              path: "/faq/",
-              description,
+              name: page.seo.title,
+              path: page.seo.path,
+              description: page.seo.description,
               type: "FAQPage",
             }),
-            mainEntity: faqItems.map(([name, text]) => ({
+            mainEntity: page.items.map((item) => ({
               "@type": "Question",
-              name,
-              acceptedAnswer: { "@type": "Answer", text },
+              name: item.question,
+              acceptedAnswer: { "@type": "Answer", text: item.answer },
             })),
           },
           breadcrumb([
             { name: "Home", path: "/" },
-            { name: "FAQs", path: "/faq/" },
+            { name: page.hero.title || "FAQs", path: page.seo.path },
           ]),
         )}
       />

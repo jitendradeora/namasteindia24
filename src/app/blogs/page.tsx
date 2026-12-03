@@ -1,15 +1,16 @@
 import type { Metadata } from "next"
 import { JournalView } from "@/components/pages/JournalView"
 import { pageMetadata } from "@/lib/seo"
+import { getJournalPage } from "@/lib/wp/pages"
 
-export const metadata: Metadata = pageMetadata({
-  title: "India Travel Journal",
-  description:
-    "Travel guides and practical advice for meaningful journeys through India and Nepal, written by the Namaste India 24 team.",
-  path: "/blogs/",
-  image: "/images/NI2.jpg",
-})
+export const revalidate = 60
 
-export default function BlogsPage() {
-  return <JournalView />
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getJournalPage()
+  return pageMetadata(page.seo)
+}
+
+export default async function BlogsPage() {
+  const page = await getJournalPage()
+  return <JournalView page={page} />
 }

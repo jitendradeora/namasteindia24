@@ -1,9 +1,7 @@
 import Link from "next/link"
-import { liveItineraries } from "@/lib/itineraries"
 import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
 import { SITE_URL } from "@/lib/site"
-import { tourFacts, tourHealth } from "@/lib/tourFacts"
-import { euroAmount, tourPath, type Tour } from "@/lib/tours"
+import { euroAmount, type CmsTour } from "@/lib/wp/tours"
 import { ArrowRightIcon, CheckIcon, CloseIcon } from "@/components/icons"
 import { DayAccordion } from "@/components/DayAccordion"
 import { JsonLd } from "@/components/JsonLd"
@@ -21,14 +19,18 @@ function FactLine({ text }: { text: string }) {
   )
 }
 
-export function TourView({ tour }: { tour: Tour }) {
-  const path = tourPath(tour.slug)
-  const itinerary = liveItineraries[path] ?? []
-  const facts = tourFacts[tour.slug]
+function absoluteUrl(url: string) {
+  if (/^https?:\/\//i.test(url)) return url
+  return `${SITE_URL}${url.startsWith("/") ? url : `/${url}`}`
+}
+
+export function TourView({ tour }: { tour: CmsTour }) {
   const parent =
-    tour.region === "India & Nepal"
-      ? { name: "Nepal tours", path: "/nepal-tour/" }
-      : { name: "India tours", path: "/india-tour/" }
+    tour.category && tour.categoryPath !== "/"
+      ? { name: tour.category, path: tour.categoryPath }
+      : null
+  const hasFare = tour.included.length > 0 || tour.excluded.length > 0
+  const hasNotes = tour.documents.length > 0 || tour.seasons.length > 0 || tour.seasonNotes.length > 0
 
   return (
     <SiteShell>
@@ -37,6 +39,7 @@ export function TourView({ tour }: { tour: Tour }) {
         title={tour.title}
         copy={tour.intro}
         image={tour.hero}
+        alt={tour.heroAlt}
       />
       <section className="tour-facts">
         <div className="container">
@@ -48,14 +51,18 @@ export function TourView({ tour }: { tour: Tour }) {
             <small>From / person</small>
             <b>{tour.price}</b>
           </div>
-          <div>
-            <small>Group size</small>
-            <b>5–15 guests</b>
-          </div>
-          <div>
-            <small>Travel style</small>
-            <b>Private A/C coach</b>
-          </div>
+          {tour.groupSize ? (
+            <div>
+              <small>Group size</small>
+              <b>{tour.groupSize}</b>
+            </div>
+          ) : null}
+          {tour.travelStyle ? (
+            <div>
+              <small>Travel style</small>
+              <b>{tour.travelStyle}</b>
+            </div>
+          ) : null}
         </div>
       </section>
       <section className="inner-section">
@@ -66,32 +73,36 @@ export function TourView({ tour }: { tour: Tour }) {
           </div>
           <div className="rich-copy">
             <p>{tour.intro}</p>
-            <div className="route-line">
-              <small>Route</small>
-              <b>{tour.route}</b>
-            </div>
+            {tour.route ? (
+              <div className="route-line">
+                <small>Route</small>
+                <b>{tour.route}</b>
+              </div>
+            ) : null}
           </div>
         </div>
       </section>
-      <section className="inner-section live-itinerary" id="itinerary">
-        <div className="container">
-          <div className="inner-heading">
-            <div>
-              <p className="eyebrow">Travel description</p>
-              <h2>Day-by-Day Itinerary</h2>
+      {tour.itinerary.length > 0 ? (
+        <section className="inner-section live-itinerary" id="itinerary">
+          <div className="container">
+            <div className="inner-heading">
+              <div>
+                <p className="eyebrow">Travel description</p>
+                <h2>Day-by-Day Itinerary</h2>
+              </div>
             </div>
+            <DayAccordion sections={tour.itinerary} />
           </div>
-          <DayAccordion sections={itinerary} />
-        </div>
-      </section>
-      {facts ? (
+        </section>
+      ) : null}
+      {hasFare ? (
         <section className="fare">
           <div className="container fare-grid">
             <article>
               <p className="eyebrow light">What’s included</p>
               <h2>Inclusive</h2>
               <ul className="fare-list inclusive-list">
-                {facts.included.map((item) => (
+                {tour.included.map((item) => (
                   <li key={item}>
                     <CheckIcon size={16} />
                     <span>{item}</span>
@@ -103,18 +114,18 @@ export function TourView({ tour }: { tour: Tour }) {
               <p className="eyebrow">Not included</p>
               <h2>Exclusive</h2>
               <ul className="fare-list">
-                {facts.excluded.map((item) => (
+                {tour.excluded.map((item) => (
                   <li key={item}>
                     <CloseIcon size={14} />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
-              {facts.extras.length > 0 ? (
+              {tour.extras.length > 0 ? (
                 <>
                   <p className="fare-extra">Extra</p>
                   <ul className="fare-list">
-                    {facts.extras.map((item) => (
+                    {tour.extras.map((item) => (
                       <li key={item}>
                         <span>{item}</span>
                       </li>
@@ -126,40 +137,46 @@ export function TourView({ tour }: { tour: Tour }) {
           </div>
         </section>
       ) : null}
-      {facts ? (
+      {hasNotes || tour.healthNote ? (
         <section className="journey-notes">
           <div className="container notes-grid">
-            <article>
-              <p className="eyebrow">Travel documents & money</p>
-              <h2>Before you go</h2>
-              <ul>
-                {facts.documents.map((item) => (
-                  <li key={item}>
-                    <FactLine text={item} />
-                  </li>
+            {tour.documents.length > 0 ? (
+              <article>
+                <p className="eyebrow">Travel documents & money</p>
+                <h2>Before you go</h2>
+                <ul>
+                  {tour.documents.map((item) => (
+                    <li key={item}>
+                      <FactLine text={item} />
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ) : null}
+            {tour.seasons.length > 0 || tour.seasonNotes.length > 0 ? (
+              <article>
+                <p className="eyebrow">Seasons & climate</p>
+                <h2>When to travel</h2>
+                <ul>
+                  {tour.seasons.map((item) => (
+                    <li key={item}>
+                      <FactLine text={item} />
+                    </li>
+                  ))}
+                </ul>
+                {tour.seasonNotes.map((note) => (
+                  <p key={note}>{note}</p>
                 ))}
-              </ul>
-            </article>
-            <article>
-              <p className="eyebrow">Seasons & climate</p>
-              <h2>When to travel</h2>
-              <ul>
-                {facts.seasons.map((item) => (
-                  <li key={item}>
-                    <FactLine text={item} />
-                  </li>
-                ))}
-              </ul>
-              {facts.seasonNotes.map((note) => (
-                <p key={note}>{note}</p>
-              ))}
-            </article>
+              </article>
+            ) : null}
           </div>
-          <div className="container">
-            <p className="health-note">
-              <b>Health.</b> {tourHealth}
-            </p>
-          </div>
+          {tour.healthNote ? (
+            <div className="container">
+              <p className="health-note">
+                <b>Health.</b> {tour.healthNote}
+              </p>
+            </div>
+          ) : null}
         </section>
       ) : null}
       <section className="book-strip">
@@ -178,27 +195,27 @@ export function TourView({ tour }: { tour: Tour }) {
       </section>
       <JsonLd
         data={jsonGraph(
-          webPage({ name: tour.title, path, description: tour.description }),
+          webPage({ name: tour.title, path: tour.path, description: tour.description }),
           breadcrumb([
             { name: "Home", path: "/" },
-            parent,
-            { name: tour.name, path },
+            ...(parent ? [parent] : []),
+            { name: tour.name, path: tour.path },
           ]),
           {
             "@type": "TouristTrip",
             name: tour.title,
             description: tour.intro,
-            url: `${SITE_URL}${path}`,
-            image: `${SITE_URL}${tour.hero}`,
+            url: `${SITE_URL}${tour.path}`,
+            image: absoluteUrl(tour.hero),
             touristType: "Small group and private cultural travellers",
             itinerary: {
               "@type": "ItemList",
-              numberOfItems: tour.stops.length,
-              itemListElement: tour.stops.map((stop, index) => ({
+              numberOfItems: tour.itinerary.length,
+              itemListElement: tour.itinerary.map((section, index) => ({
                 "@type": "ListItem",
                 position: index + 1,
-                name: `${stop.days}: ${stop.name}`,
-                description: stop.copy,
+                name: section.summary,
+                description: section.paragraphs[0] ?? "",
               })),
             },
             offers: {
@@ -206,7 +223,7 @@ export function TourView({ tour }: { tour: Tour }) {
               priceCurrency: "EUR",
               price: euroAmount(tour.price),
               availability: "https://schema.org/InStock",
-              url: `${SITE_URL}${path}`,
+              url: `${SITE_URL}${tour.path}`,
             },
             provider: { "@id": organizationId },
           },

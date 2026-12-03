@@ -1,0 +1,19 @@
+{
+  "/[slug]/page": "app/[slug]/page.js",
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/about-me/page": "app/about-me/page.js",
+  "/about-us/page": "app/about-us/page.js",
+  "/api/enquiry/route": "app/api/enquiry/route.js",
+  "/blogs/page": "app/blogs/page.js",
+  "/contact-us/page": "app/contact-us/page.js",
+  "/faq/page": "app/faq/page.js",
+  "/india-tour/page": "app/india-tour/page.js",
+  "/nepal-tour/page": "app/nepal-tour/page.js",
+  "/our-gallery/page": "app/our-gallery/page.js",
+  "/page": "app/page.js",
+  "/privacy-policy/page": "app/privacy-policy/page.js",
+  "/robots.txt/route": "app/robots.txt/route.js",
+  "/sitemap.xml/route": "app/sitemap.xml/route.js",
+  "/terms-and-conditions/page": "app/terms-and-conditions/page.js"
+}

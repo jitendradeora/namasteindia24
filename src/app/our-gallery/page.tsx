@@ -1,65 +1,62 @@
 import type { Metadata } from "next"
-import { gallery } from "@/lib/content"
-import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
-import { SITE_URL } from "@/lib/site"
-import { pageMetadata } from "@/lib/seo"
 import { GalleryGrid } from "@/components/GalleryGrid"
 import { JsonLd } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
+import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
+import { pageMetadata } from "@/lib/seo"
+import { SITE_URL } from "@/lib/site"
+import { getGalleryPage } from "@/lib/wp/pages"
 
-const description =
-  "See real guest photos from Namaste India 24 journeys across Rajasthan, family holidays, desert evenings and shared meals."
+export const revalidate = 60
 
-export const metadata: Metadata = pageMetadata({
-  title: "Travel Gallery",
-  description,
-  path: "/our-gallery/",
-  image: gallery[1].src,
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getGalleryPage()
+  return pageMetadata(page.seo)
+}
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const page = await getGalleryPage()
+
   return (
     <SiteShell>
       <PageHero
-        eyebrow="Real journeys, real guests"
-        title="Stories in pictures"
-        copy="A glimpse of the places, people and moments that make each journey unforgettable."
-        image={gallery[1].src}
+        eyebrow={page.hero.eyebrow}
+        title={page.hero.title}
+        copy={page.hero.copy}
+        image={page.hero.image.url}
+        alt={page.hero.image.alt}
       />
       <section className="gallery-intro">
         <div className="container">
           <div>
-            <p className="eyebrow">India, as our guests lived it</p>
-            <h2>Not staged. Not rushed. Just real moments.</h2>
+            {page.intro.eyebrow ? <p className="eyebrow">{page.intro.eyebrow}</p> : null}
+            <h2>{page.intro.heading}</h2>
           </div>
-          <p>
-            From shared meals and desert evenings to family adventures and Rajasthan’s
-            living heritage, every frame comes from a journey made personal.
-          </p>
+          {page.intro.copy ? <p>{page.intro.copy}</p> : null}
         </div>
       </section>
-      <GalleryGrid />
+      <GalleryGrid images={page.images} />
       <JsonLd
         data={jsonGraph(
           webPage({
-            name: "Travel Gallery",
-            path: "/our-gallery/",
-            description,
+            name: page.seo.title,
+            path: page.seo.path,
+            description: page.seo.description,
             type: "ImageGallery",
           }),
           breadcrumb([
             { name: "Home", path: "/" },
-            { name: "Gallery", path: "/our-gallery/" },
+            { name: page.hero.title || "Gallery", path: page.seo.path },
           ]),
           {
             "@type": "ImageGallery",
-            name: "Namaste India 24 travel gallery",
-            description,
-            url: `${SITE_URL}/our-gallery/`,
-            image: gallery.map((item) => ({
+            name: page.hero.title || "Travel gallery",
+            description: page.seo.description,
+            url: `${SITE_URL}${page.seo.path}`,
+            image: page.images.map((item) => ({
               "@type": "ImageObject",
-              contentUrl: `${SITE_URL}${item.src}`,
+              contentUrl: item.src,
               name: item.alt,
             })),
           },

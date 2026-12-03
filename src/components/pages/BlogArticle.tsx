@@ -1,66 +1,58 @@
 import Link from "next/link"
-import { blogPost } from "@/lib/siteContent"
-import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
-import { SITE_NAME, SITE_URL } from "@/lib/site"
-import { prepareHtml } from "@/lib/html"
+import { CmsLink } from "@/components/CmsLink"
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons"
 import { CoverImage } from "@/components/CoverImage"
 import { JsonLd } from "@/components/JsonLd"
 import { SiteShell } from "@/components/SiteShell"
+import { prepareHtml } from "@/lib/html"
+import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
+import { SITE_NAME, SITE_URL } from "@/lib/site"
+import type { JournalArticle } from "@/lib/wp/pages"
 
-const articlePath = `/${blogPost.slug}/`
+export function BlogArticle({ article }: { article: JournalArticle }) {
+  const path = `/${article.slug}/`
 
-export function BlogArticle() {
   return (
     <SiteShell>
       <section className="article-hero">
-        <CoverImage
-          src="/images/nepal-trip-planning-guide.webp"
-          alt="Nepal trip planning guide"
-          priority
-          sizes="100vw"
-        />
+        <CoverImage src={article.image.url} alt={article.image.alt || article.title} priority sizes="100vw" />
         <div className="shade" />
         <div className="container">
           <Link href="/blogs/" className="article-back">
             <ArrowLeftIcon size={16} /> Travel journal
           </Link>
-          <p className="eyebrow light">Nepal travel guide</p>
-          <h1>{blogPost.title}</h1>
-          <time dateTime={blogPost.date}>Published February 2, 2026</time>
+          {article.kicker ? <p className="eyebrow light">{article.kicker}</p> : null}
+          <h1>{article.title}</h1>
+          <time dateTime={article.date}>Published {article.dateLabel}</time>
         </div>
       </section>
       <section className="article-layout">
-        <article
-          className="article-content"
-          dangerouslySetInnerHTML={{ __html: prepareHtml(blogPost.contentHtml) }}
-        />
+        <article className="article-content" dangerouslySetInnerHTML={{ __html: prepareHtml(article.contentHtml) }} />
         <aside>
-          <p className="eyebrow">Plan with a local</p>
-          <h2>Make Nepal part of your journey.</h2>
-          <p>
-            Explore our India and Nepal itineraries or ask us to tailor one around your
-            dates and interests.
-          </p>
-          <Link className="button" href="/contact-us/?type=Tailor-made%20tour">
-            Start planning <ArrowRightIcon size={16} />
-          </Link>
+          {article.sidebar.eyebrow ? <p className="eyebrow">{article.sidebar.eyebrow}</p> : null}
+          {article.sidebar.title ? <h2>{article.sidebar.title}</h2> : null}
+          {article.sidebar.copy ? <p>{article.sidebar.copy}</p> : null}
+          {article.sidebar.ctaLabel ? (
+            <CmsLink className="button" href={article.sidebar.ctaUrl}>
+              {article.sidebar.ctaLabel} <ArrowRightIcon size={16} />
+            </CmsLink>
+          ) : null}
         </aside>
       </section>
       <JsonLd
         data={jsonGraph(
           {
             ...webPage({
-              name: blogPost.title,
-              path: articlePath,
-              description: blogPost.excerpt,
+              name: article.title,
+              path,
+              description: article.excerpt,
               type: "BlogPosting",
             }),
-            headline: blogPost.title,
-            datePublished: blogPost.date,
-            dateModified: blogPost.date,
-            image: `${SITE_URL}/images/nepal-trip-planning-guide.webp`,
-            mainEntityOfPage: { "@id": `${SITE_URL}${articlePath}#webpage` },
+            headline: article.title,
+            datePublished: article.date,
+            dateModified: article.date,
+            image: article.image.url,
+            mainEntityOfPage: { "@id": `${SITE_URL}${path}#webpage` },
             isPartOf: { "@id": `${SITE_URL}/blogs/#webpage` },
             author: { "@id": organizationId },
             publisher: {
@@ -76,7 +68,7 @@ export function BlogArticle() {
           breadcrumb([
             { name: "Home", path: "/" },
             { name: "Travel journal", path: "/blogs/" },
-            { name: "Nepal trip planning guide", path: articlePath },
+            { name: article.title, path },
           ]),
         )}
       />

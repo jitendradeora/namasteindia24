@@ -5,17 +5,10 @@ import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
 import { pageMetadata } from "@/lib/seo"
-import { EMAIL, PHONE_DISPLAY, PHONE_TEL } from "@/lib/site"
+import { getShell } from "@/lib/wp/content"
+import { getContactPage } from "@/lib/wp/pages"
 
-const description =
-  "Plan a private or small-group journey with Namaste India 24. Call, email or send a tour enquiry to our Udaipur team, available 24/7."
-
-export const metadata: Metadata = pageMetadata({
-  title: "Contact Us",
-  description,
-  path: "/contact-us/",
-  image: "/images/btm-copy.jpg",
-})
+export const revalidate = 60
 
 type SearchParams = {
   type?: string | string[]
@@ -26,64 +19,78 @@ function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value
 }
 
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getContactPage()
+  return pageMetadata(page.seo)
+}
+
 export default async function ContactPage({
   searchParams,
 }: {
   searchParams: Promise<SearchParams>
 }) {
-  const params = await searchParams
+  const [page, shell, params] = await Promise.all([getContactPage(), getShell(), searchParams])
 
   return (
     <SiteShell>
       <PageHero
-        eyebrow="Let’s plan your adventure"
-        title="Where would you like to go?"
-        copy="Tell us what inspires you. A local expert will help shape the right journey."
-        image="/images/btm-copy.jpg"
+        eyebrow={page.hero.eyebrow}
+        title={page.hero.title}
+        copy={page.hero.copy}
+        image={page.hero.image.url}
+        alt={page.hero.image.alt}
       />
       <section className="inner-section contact">
         <div className="container contact-grid">
           <div>
-            <p className="eyebrow">Get in touch</p>
-            <h2>A real person, from the first hello.</h2>
-            <p>Our team is here every step of the way.</p>
+            {page.intro.eyebrow ? <p className="eyebrow">{page.intro.eyebrow}</p> : null}
+            <h2>{page.intro.heading}</h2>
+            {page.intro.copy ? <p>{page.intro.copy}</p> : null}
             <div className="contact-cards">
-              <a href={`tel:${PHONE_TEL}`}>
-                <small>Call us</small>
-                <b>{PHONE_DISPLAY}</b>
-              </a>
-              <a href={`mailto:${EMAIL}`}>
-                <small>Email us</small>
-                <b>{EMAIL}</b>
-              </a>
-              <div>
-                <small>Visit us</small>
-                <b>709 D, Sector 11, Udaipur</b>
-              </div>
+              {shell.site.phone ? (
+                <a href={`tel:${shell.site.phone}`}>
+                  <small>Call us</small>
+                  <b>{shell.site.phoneDisplay || shell.site.phone}</b>
+                </a>
+              ) : null}
+              {shell.site.email ? (
+                <a href={`mailto:${shell.site.email}`}>
+                  <small>Email us</small>
+                  <b>{shell.site.email}</b>
+                </a>
+              ) : null}
+              {shell.site.addressShort ? (
+                <div>
+                  <small>Visit us</small>
+                  <b>{shell.site.addressShort}</b>
+                </div>
+              ) : null}
             </div>
           </div>
           <ContactForm
             initialType={first(params.type)}
             initialInterest={first(params.interest) ?? ""}
+            enquiryTypes={shell.site.enquiryTypes}
+            whatsapp={shell.site.whatsapp}
           />
         </div>
       </section>
       <JsonLd
         data={jsonGraph(
           webPage({
-            name: "Contact Us",
-            path: "/contact-us/",
-            description,
+            name: page.seo.title,
+            path: page.seo.path,
+            description: page.seo.description,
             type: "ContactPage",
           }),
           breadcrumb([
             { name: "Home", path: "/" },
-            { name: "Contact", path: "/contact-us/" },
+            { name: page.hero.title || "Contact", path: page.seo.path },
           ]),
           {
             "@type": "ContactPage",
-            name: "Contact Namaste India 24",
-            url: "https://namasteindia24.com/contact-us/",
+            name: page.hero.title || "Contact",
+            url: `https://namasteindia24.com${page.seo.path}`,
             mainEntity: { "@id": organizationId },
           },
         )}

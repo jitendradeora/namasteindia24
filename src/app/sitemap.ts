@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
-import { blogPost } from "@/lib/siteContent"
 import { SITE_URL } from "@/lib/site"
-import { tours } from "@/lib/tours"
+import { getJournalPage } from "@/lib/wp/pages"
+import { getTourSlugs } from "@/lib/wp/tours"
 
 type Entry = {
   path: string
@@ -10,8 +10,14 @@ type Entry = {
   lastModified?: Date
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const updated = new Date("2026-11-15")
+export const revalidate = 60
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const updated = new Date()
+  const [slugs, journal] = await Promise.all([
+    getTourSlugs().catch(() => []),
+    getJournalPage().catch(() => null),
+  ])
   const entries: Entry[] = [
     { path: "/", priority: 1, changeFrequency: "weekly" },
     { path: "/india-tour/", priority: 0.9, changeFrequency: "weekly" },
@@ -24,17 +30,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/faq/", priority: 0.5, changeFrequency: "monthly" },
     { path: "/terms-and-conditions/", priority: 0.3, changeFrequency: "yearly" },
     { path: "/privacy-policy/", priority: 0.3, changeFrequency: "yearly" },
-    ...tours.map((tour) => ({
-      path: `/${tour.slug}/`,
+    ...slugs.map((slug) => ({
+      path: `/${slug}/`,
       priority: 0.8,
       changeFrequency: "monthly" as const,
     })),
-    {
-      path: `/${blogPost.slug}/`,
+    ...(journal?.entries.map((entry) => ({
+      path: `/${entry.slug}/`,
       priority: 0.6,
-      changeFrequency: "monthly",
-      lastModified: new Date(blogPost.date),
-    },
+      changeFrequency: "monthly" as const,
+      lastModified: entry.date ? new Date(entry.date) : undefined,
+    })) ?? []),
   ]
 
   return entries.map((entry) => ({

@@ -1,15 +1,19 @@
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { ListingView } from "@/components/pages/ListingView"
 import { pageMetadata } from "@/lib/seo"
+import { getTourCategory } from "@/lib/wp/tours"
 
-export const metadata: Metadata = pageMetadata({
-  title: "India & Nepal Tours",
-  description:
-    "Explore India and Nepal journeys with Himalayan lakes, jungle safaris, Kathmandu Valley and North India’s heritage cities.",
-  path: "/nepal-tour/",
-  image: "/images/NI6-1.jpg",
-})
+export const revalidate = 60
 
-export default function NepalTourPage() {
-  return <ListingView nepal />
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getTourCategory("nepal-tours")
+  if (!page) return { title: "Nepal Tours" }
+  return pageMetadata(page.seo)
+}
+
+export default async function NepalTourPage() {
+  const page = await getTourCategory("nepal-tours")
+  if (!page) notFound()
+  return <ListingView page={page} />
 }

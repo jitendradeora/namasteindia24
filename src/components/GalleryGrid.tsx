@@ -1,11 +1,10 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { gallery } from "@/lib/content"
 import { CoverImage } from "./CoverImage"
 import { CloseIcon } from "./icons"
 
-export function GalleryGrid() {
+export function GalleryGrid({ images }: { images: { src: string; alt: string }[] }) {
   const [selected, setSelected] = useState<number | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -28,7 +27,7 @@ export function GalleryGrid() {
     <>
       <section className="inner-section gallery-section">
         <div className="container gallery-grid">
-          {gallery.map((item, index) => (
+          {images.map((item, index) => (
             <button
               className={`gallery-item${index === 0 || index === 5 ? " wide" : ""}`}
               key={item.src}
@@ -54,7 +53,7 @@ export function GalleryGrid() {
           className="gallery-lightbox"
           role="dialog"
           aria-modal="true"
-          aria-label={gallery[selected].alt}
+          aria-label={images[selected].alt}
           onClick={() => setSelected(null)}
         >
           <button
@@ -69,12 +68,12 @@ export function GalleryGrid() {
           <figure onClick={(event) => event.stopPropagation()}>
             <div className="lightbox-frame">
               <CoverImage
-                src={gallery[selected].src}
-                alt={gallery[selected].alt}
+                src={images[selected].src}
+                alt={images[selected].alt}
                 sizes="(max-width: 1100px) 100vw, 1100px"
               />
             </div>
-            <figcaption>{gallery[selected].alt}</figcaption>
+            <figcaption>{images[selected].alt}</figcaption>
           </figure>
         </div>
       ) : null}

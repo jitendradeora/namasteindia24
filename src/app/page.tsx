@@ -1,15 +1,16 @@
 import type { Metadata } from "next"
 import { HomePage } from "@/components/pages/HomePage"
 import { pageMetadata } from "@/lib/seo"
+import { getHomePage, getShell } from "@/lib/wp/content"
 
-export const metadata: Metadata = pageMetadata({
-  title: "India & Nepal Tours",
-  description:
-    "Discover tailor-made private tours and small-group journeys across India and Nepal with local experts, authentic experiences and 24/7 support.",
-  path: "/",
-  image: "/images/rj-copy.jpg",
-})
+export const revalidate = 60
 
-export default function Page() {
-  return <HomePage />
+export async function generateMetadata(): Promise<Metadata> {
+  const home = await getHomePage()
+  return pageMetadata(home.seo)
+}
+
+export default async function Page() {
+  const [home, shell] = await Promise.all([getHomePage(), getShell()])
+  return <HomePage home={home} whatsapp={shell.site.whatsapp} />
 }

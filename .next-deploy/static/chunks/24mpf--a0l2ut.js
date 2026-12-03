@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,1965,t=>{t.q("/_next/static/media/namaste-india-24-logo.2k2w0yl23qy2w.webp")}]);

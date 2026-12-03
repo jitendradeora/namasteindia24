@@ -1,14 +1,14 @@
 import Link from "next/link"
 import { CoverImage } from "./CoverImage"
 import { ArrowRightIcon, StarIcon } from "./icons"
-import type { Tour } from "@/lib/tours"
-import { tourPath } from "@/lib/tours"
+import type { HomeTour } from "@/lib/wp/content"
+import { tourPath } from "@/lib/wp/urls"
 
 export function TourCard({
   tour,
   showPerPerson = false,
 }: {
-  tour: Tour
+  tour: HomeTour
   showPerPerson?: boolean
 }) {
   const href = tourPath(tour.slug)

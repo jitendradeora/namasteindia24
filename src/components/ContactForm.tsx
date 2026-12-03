@@ -1,39 +1,121 @@
 "use client"
 
 import { FormEvent, useState } from "react"
-import { enquiryTypes } from "@/lib/content"
-import { WHATSAPP } from "@/lib/site"
+import { withBasePath } from "@/lib/base-path"
+import { TurnstileField } from "./TurnstileField"
 import { ArrowRightIcon } from "./icons"
 
+type Status = "idle" | "saving" | "saved" | "error"
+
 export function ContactForm({
-  initialType = "General enquiry",
+  initialType = "",
   initialInterest = "",
+  enquiryTypes,
+  whatsapp,
 }: {
   initialType?: string
   initialInterest?: string
+  enquiryTypes: string[]
+  whatsapp: string
 }) {
-  const [opened, setOpened] = useState(false)
-  const type = enquiryTypes.includes(initialType as (typeof enquiryTypes)[number])
-    ? initialType
-    : "General enquiry"
+  const [status, setStatus] = useState<Status>("idle")
+  const [note, setNote] = useState("")
+  const [turnstileToken, setTurnstileToken] = useState("")
+  const [turnstileReset, setTurnstileReset] = useState(0)
+  const [sent, setSent] = useState(false)
+  const [whatsappText, setWhatsappText] = useState("")
+  const type = enquiryTypes.includes(initialType) ? initialType : enquiryTypes[0] || ""
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const fields = {
+      name: String(data.get("name") ?? "").trim(),
+      email: String(data.get("email") ?? "").trim(),
+      type: String(data.get("type") ?? "").trim(),
+      interest: String(data.get("interest") ?? "").trim(),
+      dates: String(data.get("dates") ?? "").trim(),
+      travellers: String(data.get("travellers") ?? "").trim(),
+      message: String(data.get("message") ?? "").trim(),
+    }
+    if (!turnstileToken) {
+      setStatus("error")
+      setNote("Confirm the security check before sending.")
+      return
+    }
+    setStatus("saving")
+    setNote("")
+
+    try {
+      const response = await fetch(withBasePath("/api/enquiry/"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "contact",
+          page: window.location.pathname,
+          company: String(data.get("company") ?? ""),
+          turnstileToken,
+          ...fields,
+        }),
+      })
+      const result = (await response.json().catch(() => null)) as { error?: string } | null
+      if (!response.ok) {
+        setStatus("error")
+        setNote(result?.error || "The enquiry could not be saved. Please try again.")
+        setTurnstileToken("")
+        setTurnstileReset((value) => value + 1)
+        return
+      }
+    } catch {
+      setStatus("error")
+      setNote("The enquiry could not be saved. Please try again.")
+      setTurnstileToken("")
+      setTurnstileReset((value) => value + 1)
+      return
+    }
+
     const message = [
       "Hello Namaste India 24,",
-      `My name is ${data.get("name")}.`,
-      `Email: ${data.get("email")}.`,
-      `Enquiry type: ${data.get("type")}.`,
-      data.get("interest") ? `Journey: ${data.get("interest")}.` : "",
-      data.get("dates") ? `Preferred dates: ${data.get("dates")}.` : "",
-      data.get("travellers") ? `Travellers: ${data.get("travellers")}.` : "",
-      data.get("message") ? `Message: ${data.get("message")}` : "",
+      `My name is ${fields.name}.`,
+      `Email: ${fields.email}.`,
+      `Enquiry type: ${fields.type}.`,
+      fields.interest ? `Journey: ${fields.interest}.` : "",
+      fields.dates ? `Preferred dates: ${fields.dates}.` : "",
+      fields.travellers ? `Travellers: ${fields.travellers}.` : "",
+      fields.message ? `Message: ${fields.message}` : "",
     ]
       .filter(Boolean)
       .join("\n")
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
-    setOpened(true)
+    form.reset()
+    setTurnstileToken("")
+    setTurnstileReset((value) => value + 1)
+    setWhatsappText(message)
+    setStatus("saved")
+    setSent(true)
+  }
+
+  if (sent) {
+    return (
+      <div className="enquiry-thanks" role="status">
+        <p className="eyebrow">Enquiry received</p>
+        <h3>Thank you for reaching us</h3>
+        <p>Our team will connect with you soon.</p>
+        {whatsapp ? (
+          <a
+            className="button"
+            href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappText)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Continue on WhatsApp <ArrowRightIcon size={16} />
+          </a>
+        ) : null}
+        <button className="button button-quiet" type="button" onClick={() => setSent(false)}>
+          Send another enquiry
+        </button>
+      </div>
+    )
   }
 
   return (
@@ -70,18 +152,20 @@ export function ContactForm({
       </label>
       <label>
         Number of travellers (optional)
-        <input name="travellers" type="number" min="1" inputMode="numeric" placeholder="How many people?" />
+        <input name="travellers" type="number" min="1" max="99" inputMode="numeric" placeholder="How many people?" />
       </label>
       <label>
         What are you imagining?
         <textarea name="message" rows={5} placeholder="Dates, group size, interests..." />
       </label>
-      <button className="button" type="submit">
-        Send one enquiry <ArrowRightIcon size={16} />
+      <input className="hp-field" tabIndex={-1} autoComplete="off" name="company" aria-hidden="true" />
+      <TurnstileField resetKey={turnstileReset} onToken={setTurnstileToken} />
+      <button className="button" type="submit" disabled={status === "saving"}>
+        {status === "saving" ? "Saving…" : "Send one enquiry"} <ArrowRightIcon size={16} />
       </button>
-      {opened ? (
+      {note ? (
         <p className="form-note" role="status">
-          WhatsApp opened with your enquiry ready.
+          {note}
         </p>
       ) : null}
     </form>

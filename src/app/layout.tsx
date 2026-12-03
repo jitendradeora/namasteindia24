@@ -20,7 +20,7 @@ const marcellus = Marcellus({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL(new URL(SITE_URL).origin),
   title: {
     default: `India & Nepal Tours | ${SITE_NAME}`,
     template: `%s | ${SITE_NAME}`,

@@ -1,15 +1,16 @@
 import type { Metadata } from "next"
-import { AboutView } from "@/components/pages/AboutView"
+import { FounderView } from "@/components/pages/AboutView"
 import { pageMetadata } from "@/lib/seo"
+import { getFounderPage } from "@/lib/wp/pages"
 
-export const metadata: Metadata = pageMetadata({
-  title: "Meet Sunny",
-  description:
-    "Meet Suryabhan “Sunny” Purawat, founder of Namaste India 24, and how small-group and tailor-made India tours are planned.",
-  path: "/about-me/",
-  image: "/images/NI1.jpg",
-})
+export const revalidate = 60
 
-export default function AboutMePage() {
-  return <AboutView personal />
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getFounderPage()
+  return pageMetadata(page.seo)
+}
+
+export default async function AboutMePage() {
+  const page = await getFounderPage()
+  return <FounderView page={page} />
 }
