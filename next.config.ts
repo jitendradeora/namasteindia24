@@ -20,9 +20,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 768, 1024, 1280, 1536, 1920],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [128, 256, 384, 480],
     qualities: [65, 75],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     dangerouslyAllowLocalIP: true,
     remotePatterns: [
       {
@@ -72,6 +73,23 @@ const nextConfig: NextConfig = {
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
+          },
+          { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value: [
+              "default-src 'self'",
+              "base-uri 'self'",
+              "object-src 'none'",
+              "form-action 'self'",
+              "frame-src https://challenges.cloudflare.com",
+              "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com",
+              "style-src 'self' 'unsafe-inline'",
+              "font-src 'self' data:",
+              "img-src 'self' data: blob: https://cms.namasteindia24.com https://namasteindia24.com https://www.namasteindia24.com http://213.210.36.12 http://localhost",
+              "connect-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://cms.namasteindia24.com",
+            ].join("; "),
           },
         ],
       },

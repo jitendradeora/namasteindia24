@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { CmsLink } from "@/components/CmsLink"
 import { FaqList } from "@/components/FaqList"
-import { JsonLd } from "@/components/JsonLd"
+import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import { ArrowRightIcon } from "@/components/icons"
@@ -36,7 +36,15 @@ export default async function FaqPage() {
             <h2>{page.intro.heading}</h2>
             {page.intro.copy ? <p>{page.intro.copy}</p> : null}
             {page.intro.buttonLabel ? (
-              <CmsLink className="button" href={page.intro.buttonUrl}>
+              <CmsLink
+                className="button"
+                href={page.intro.buttonUrl}
+                tracking={{
+                  buttonName: page.intro.buttonLabel,
+                  buttonId: "faq-cta",
+                  buttonLocation: "FAQ introduction",
+                }}
+              >
                 {page.intro.buttonLabel} <ArrowRightIcon size={16} />
               </CmsLink>
             ) : null}
@@ -44,8 +52,9 @@ export default async function FaqPage() {
           <FaqList items={items} variant="page" />
         </div>
       </section>
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={page.seo.schema}
+        fallback={jsonGraph(
           {
             ...webPage({
               name: page.seo.title,

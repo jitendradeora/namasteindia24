@@ -1,7 +1,7 @@
 import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
 import { SITE_URL } from "@/lib/site"
 import type { TourCategoryPage } from "@/lib/wp/tours"
-import { JsonLd } from "@/components/JsonLd"
+import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import { TourCard } from "@/components/TourCard"
@@ -27,13 +27,14 @@ export function ListingView({ page }: { page: TourCategoryPage }) {
           </div>
           <div className="tour-grid">
             {page.tours.map((tour) => (
-              <TourCard key={tour.slug} tour={tour} />
+              <TourCard key={tour.slug} tour={tour} location={`${page.name} listing`} />
             ))}
           </div>
         </div>
       </section>
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={page.seo.schema}
+        fallback={jsonGraph(
           webPage({ name: page.name, path: page.path, description: page.description }),
           breadcrumb([
             { name: "Home", path: "/" },

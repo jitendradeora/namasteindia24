@@ -1,8 +1,9 @@
 import Link from "next/link"
 import { CmsLink } from "@/components/CmsLink"
+import { trackAttrs } from "@/lib/analytics"
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons"
 import { CoverImage } from "@/components/CoverImage"
-import { JsonLd } from "@/components/JsonLd"
+import { PageSchema } from "@/components/JsonLd"
 import { SiteShell } from "@/components/SiteShell"
 import { prepareHtml } from "@/lib/html"
 import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
@@ -18,7 +19,15 @@ export function BlogArticle({ article }: { article: JournalArticle }) {
         <CoverImage src={article.image.url} alt={article.image.alt || article.title} priority sizes="100vw" />
         <div className="shade" />
         <div className="container">
-          <Link href="/blogs/" className="article-back">
+          <Link
+            href="/blogs/"
+            className="article-back"
+            {...trackAttrs({
+              buttonName: "Travel journal",
+              buttonId: "article-back",
+              buttonLocation: "Article hero",
+            })}
+          >
             <ArrowLeftIcon size={16} /> Travel journal
           </Link>
           {article.kicker ? <p className="eyebrow light">{article.kicker}</p> : null}
@@ -33,14 +42,23 @@ export function BlogArticle({ article }: { article: JournalArticle }) {
           {article.sidebar.title ? <h2>{article.sidebar.title}</h2> : null}
           {article.sidebar.copy ? <p>{article.sidebar.copy}</p> : null}
           {article.sidebar.ctaLabel ? (
-            <CmsLink className="button" href={article.sidebar.ctaUrl}>
+            <CmsLink
+              className="button"
+              href={article.sidebar.ctaUrl}
+              tracking={{
+                buttonName: article.sidebar.ctaLabel,
+                buttonId: "article-sidebar-cta",
+                buttonLocation: "Article sidebar",
+              }}
+            >
               {article.sidebar.ctaLabel} <ArrowRightIcon size={16} />
             </CmsLink>
           ) : null}
         </aside>
       </section>
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={article.seo.schema}
+        fallback={jsonGraph(
           {
             ...webPage({
               name: article.title,

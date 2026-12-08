@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { trackAttrs } from "@/lib/analytics"
 import { ArrowUpIcon } from "./icons"
 
 export function BackToTop() {
@@ -19,6 +20,11 @@ export function BackToTop() {
       type="button"
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      {...trackAttrs({
+        buttonName: "Back to top",
+        buttonId: "back-to-top",
+        buttonLocation: "Floating",
+      })}
     >
       <span aria-hidden="true">
         <ArrowUpIcon size={22} />

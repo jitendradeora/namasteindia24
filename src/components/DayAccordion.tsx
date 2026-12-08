@@ -2,9 +2,16 @@
 
 import { useState } from "react"
 import type { ItinerarySection } from "@/lib/itineraries"
+import { publicLabel, trackAttrs } from "@/lib/analytics"
 import { PlusIcon } from "./icons"
 
-export function DayAccordion({ sections }: { sections: ItinerarySection[] }) {
+export function DayAccordion({
+  sections,
+  tourName,
+}: {
+  sections: ItinerarySection[]
+  tourName: string
+}) {
   const [openDay, setOpenDay] = useState(0)
 
   return (
@@ -19,6 +26,12 @@ export function DayAccordion({ sections }: { sections: ItinerarySection[] }) {
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() => setOpenDay(open ? -1 : index)}
+              {...trackAttrs({
+                buttonName: publicLabel(section.summary, 120) || `Day ${index + 1}`,
+                buttonId: `tour-day-${index + 1}`,
+                buttonLocation: "Tour itinerary",
+                tourName,
+              })}
             >
               <span>{section.summary}</span>
               <b aria-hidden="true">

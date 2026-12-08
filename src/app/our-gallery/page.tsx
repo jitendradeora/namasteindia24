@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { GalleryGrid } from "@/components/GalleryGrid"
-import { JsonLd } from "@/components/JsonLd"
+import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
@@ -37,8 +37,9 @@ export default async function GalleryPage() {
         </div>
       </section>
       <GalleryGrid images={page.images} />
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={page.seo.schema}
+        fallback={jsonGraph(
           webPage({
             name: page.seo.title,
             path: page.seo.path,

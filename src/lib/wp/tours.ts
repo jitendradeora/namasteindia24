@@ -1,7 +1,7 @@
 import { cache } from "react"
 import { wpQuery } from "@/lib/wp/client"
 import { categoryPath, tourPath } from "@/lib/wp/urls"
-import { mapMaragiaSeo, maragiaSeoFields, type MaragiaSeoNode, type SeoMetadata } from "@/lib/wp/seo"
+import { mapNamasteSeo, namasteSeoFields, type NamasteSeoNode, type SeoMetadata } from "@/lib/wp/seo"
 import type { HomeTour } from "@/lib/wp/content"
 
 type ImageNode = { sourceUrl?: string | null; altText?: string | null } | null
@@ -85,7 +85,7 @@ type TourNode = {
   slug?: string | null
   title?: string | null
   tourFields?: TourFieldsNode
-  maragiaSeo?: MaragiaSeoNode
+  namasteSeo?: NamasteSeoNode
 } | null
 
 const tourFields = `
@@ -157,7 +157,7 @@ function fullTour(node: TourNode): CmsTour | null {
     category: text(fields.category),
     categoryPath: categoryPath(categorySlug),
     intro,
-    description: text(node?.maragiaSeo?.metaDescription) || intro,
+    description: text(node?.namasteSeo?.metaDescription) || intro,
     route: text(fields.route),
     groupSize: text(fields.groupSize),
     travelStyle: text(fields.travelStyle),
@@ -175,9 +175,9 @@ function fullTour(node: TourNode): CmsTour | null {
     seasons: lines(fields.seasons),
     seasonNotes: lines(fields.seasonNotes),
     path: tourPath(card.slug),
-    seo: mapMaragiaSeo(node?.maragiaSeo, {
+    seo: mapNamasteSeo(node?.namasteSeo, {
       title,
-      description: text(node?.maragiaSeo?.metaDescription) || intro,
+      description: text(node?.namasteSeo?.metaDescription) || intro,
       image: hero,
       imageAlt: text(fields.heroImage?.altText) || card.name,
       path: tourPath(card.slug),
@@ -193,7 +193,7 @@ export const getTourCategory = cache(async (slug: string): Promise<TourCategoryP
       slug?: string | null
       description?: string | null
       featuredImage?: ImageNode
-      maragiaSeo?: MaragiaSeoNode
+      namasteSeo?: NamasteSeoNode
       tours?: TourNode[] | null
     } | null
   }>(
@@ -205,7 +205,7 @@ export const getTourCategory = cache(async (slug: string): Promise<TourCategoryP
           slug
           description
           featuredImage { sourceUrl altText }
-          maragiaSeo { ${maragiaSeoFields} }
+          namasteSeo { ${namasteSeoFields} }
           tours {
             slug
             title
@@ -240,7 +240,7 @@ export const getTourCategory = cache(async (slug: string): Promise<TourCategoryP
     path,
     image: imageUrl,
     imageAlt,
-    seo: mapMaragiaSeo(category.maragiaSeo, {
+    seo: mapNamasteSeo(category.namasteSeo, {
       title: name,
       description,
       image: imageUrl,
@@ -261,7 +261,7 @@ export const getCmsTour = cache(async (slug: string): Promise<CmsTour | null> =>
         tour(id: $slug, idType: SLUG) {
           slug
           title
-          maragiaSeo { ${maragiaSeoFields} }
+          namasteSeo { ${namasteSeoFields} }
           tourFields { ${tourFields} }
         }
       }

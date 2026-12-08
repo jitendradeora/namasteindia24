@@ -1,6 +1,8 @@
+import { cache } from "react"
 import { SITE_URL } from "@/lib/site"
+import { wpQuery } from "@/lib/wp/client"
 
-export const maragiaSeoFields = `
+export const namasteSeoFields = `
   title
   metaDescription
   focusKeyphrase
@@ -12,11 +14,12 @@ export const maragiaSeoFields = `
   opengraphDescription
   opengraphImage { sourceUrl altText }
   twitter { card title description image }
+  schema { raw }
 `
 
 type ImageNode = { sourceUrl?: string | null; altText?: string | null } | null
 
-export type MaragiaSeoNode = {
+export type NamasteSeoNode = {
   title?: string | null
   metaDescription?: string | null
   focusKeyphrase?: string | null
@@ -33,6 +36,7 @@ export type MaragiaSeoNode = {
     description?: string | null
     image?: string | null
   } | null
+  schema?: { raw?: string | null } | null
 } | null
 
 export type SeoMetadata = {
@@ -51,6 +55,7 @@ export type SeoMetadata = {
   twitterDescription: string
   twitterImage: string
   twitterCard: "summary" | "summary_large_image"
+  schema: object | null
 }
 
 function text(value: string | null | undefined) {
@@ -78,8 +83,19 @@ function publicPath(value: string, fallback: string) {
   return fallback
 }
 
-export function mapMaragiaSeo(
-  node: MaragiaSeoNode | undefined,
+export function parseSchemaRaw(raw: string | null | undefined): object | null {
+  const value = (raw ?? "").trim()
+  if (!value) return null
+  try {
+    const parsed = JSON.parse(value) as unknown
+    return parsed && typeof parsed === "object" ? (parsed as object) : null
+  } catch {
+    return null
+  }
+}
+
+export function mapNamasteSeo(
+  node: NamasteSeoNode | undefined,
   fallback: { title: string; description: string; image: string; imageAlt?: string; path: string },
 ): SeoMetadata {
   const title = text(node?.title) || fallback.title
@@ -108,5 +124,19 @@ export function mapMaragiaSeo(
     twitterDescription: text(node?.twitter?.description) || text(node?.opengraphDescription) || description,
     twitterImage: text(node?.twitter?.image) || image,
     twitterCard: card,
+    schema: parseSchemaRaw(node?.schema?.raw),
   }
 }
+
+export const getGlobalSeoSchema = cache(async (): Promise<object | null> => {
+  try {
+    const data = await wpQuery<{ namasteSeoSettings?: { schema?: string | null } | null }>(`
+      query GlobalSeoSchema {
+        namasteSeoSettings { schema }
+      }
+    `)
+    return parseSchemaRaw(data.namasteSeoSettings?.schema)
+  } catch {
+    return null
+  }
+})

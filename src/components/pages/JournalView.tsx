@@ -1,8 +1,9 @@
 import Link from "next/link"
+import { trackAttrs, trackId } from "@/lib/analytics"
 import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
 import { ArrowRightIcon } from "@/components/icons"
 import { CoverImage } from "@/components/CoverImage"
-import { JsonLd } from "@/components/JsonLd"
+import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import type { JournalPageContent } from "@/lib/wp/pages"
@@ -21,7 +22,15 @@ export function JournalView({ page }: { page: JournalPageContent }) {
         <div className="container">
           {page.entries.map((entry) => (
             <article className="featured-post" key={entry.slug}>
-              <Link className="featured-post-image" href={`/${entry.slug}/`}>
+              <Link
+                className="featured-post-image"
+                href={`/${entry.slug}/`}
+                {...trackAttrs({
+                  buttonName: entry.title,
+                  buttonId: trackId("journal-card-image", entry.slug),
+                  buttonLocation: "Travel journal",
+                })}
+              >
                 <CoverImage
                   src={entry.image.url}
                   alt={entry.image.alt || entry.title}
@@ -32,10 +41,27 @@ export function JournalView({ page }: { page: JournalPageContent }) {
                 {entry.kicker ? <p className="eyebrow">{entry.kicker}</p> : null}
                 <time dateTime={entry.date}>{entry.dateLabel}</time>
                 <h2>
-                  <Link href={`/${entry.slug}/`}>{entry.title}</Link>
+                  <Link
+                    href={`/${entry.slug}/`}
+                    {...trackAttrs({
+                      buttonName: entry.title,
+                      buttonId: trackId("journal-card-title", entry.slug),
+                      buttonLocation: "Travel journal",
+                    })}
+                  >
+                    {entry.title}
+                  </Link>
                 </h2>
                 {entry.excerpt ? <p>{entry.excerpt}</p> : null}
-                <Link href={`/${entry.slug}/`} className="underlink dark">
+                <Link
+                  href={`/${entry.slug}/`}
+                  className="underlink dark"
+                  {...trackAttrs({
+                    buttonName: "Read the full guide",
+                    buttonId: trackId("journal-card-read", entry.slug),
+                    buttonLocation: "Travel journal",
+                  })}
+                >
                   Read the full guide <ArrowRightIcon size={16} />
                 </Link>
               </div>
@@ -43,8 +69,9 @@ export function JournalView({ page }: { page: JournalPageContent }) {
           ))}
         </div>
       </section>
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={page.seo.schema}
+        fallback={jsonGraph(
           {
             ...webPage({
               name: page.seo.title,

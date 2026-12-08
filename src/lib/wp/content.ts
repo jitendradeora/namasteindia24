@@ -1,7 +1,7 @@
 import { cache } from "react"
 import { wpQuery } from "@/lib/wp/client"
 import { frontendHref } from "@/lib/wp/urls"
-import { mapMaragiaSeo, maragiaSeoFields, type MaragiaSeoNode, type SeoMetadata } from "@/lib/wp/seo"
+import { mapNamasteSeo, namasteSeoFields, type NamasteSeoNode, type SeoMetadata } from "@/lib/wp/seo"
 
 export type MenuLink = {
   label: string
@@ -170,7 +170,7 @@ type ShellData = {
 
 type HomeData = {
   namastePage?: {
-    maragiaSeo?: MaragiaSeoNode
+    namasteSeo?: NamasteSeoNode
     hero?: {
       eyebrow?: string | null
       title?: string | null
@@ -274,7 +274,7 @@ const shellQuery = `
 const homeQuery = `
   query HomePage {
     namastePage(role: "home") {
-      maragiaSeo { ${maragiaSeoFields} }
+      namasteSeo { ${namasteSeoFields} }
       hero {
         eyebrow
         title
@@ -399,14 +399,21 @@ export const getHomePage = cache(async (): Promise<HomePageContent> => {
   }
 
   const heroImage = image(page.hero.image)
-  const seo = mapMaragiaSeo(page.maragiaSeo, {
-    title: text(page.hero.title) || "India & Nepal Tours",
+  const fallbackTitle = "India & Nepal Tours"
+  const seo = mapNamasteSeo(page.namasteSeo, {
+    title: text(page.hero.title) || fallbackTitle,
     description: text(page.hero.copy) || FALLBACK_DESCRIPTION,
     image: heroImage?.url || "/images/rj-copy.jpg",
     imageAlt: heroImage?.alt,
     path: "/",
   })
-  if (!text(page.maragiaSeo?.metaDescription)) seo.description = FALLBACK_DESCRIPTION
+  // CMS often stores a bare "Home" title; use a keyword-rich default instead.
+  if (/^home$/i.test(seo.title.trim()) || /^home\s*[|–-]/i.test(seo.title.trim())) {
+    seo.title = fallbackTitle
+    seo.ogTitle = fallbackTitle
+    seo.twitterTitle = fallbackTitle
+  }
+  if (!text(page.namasteSeo?.metaDescription)) seo.description = FALLBACK_DESCRIPTION
 
   return {
     seo,

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import logo from "@/assets/namaste-india-24-logo.webp"
+import { trackAttrs, trackIdFromHref } from "@/lib/analytics"
 import type { MenuLink, SiteProfile } from "@/lib/wp/content"
 import { ArrowRightIcon, CloseIcon, MenuIcon } from "./icons"
 import { CmsLink } from "./CmsLink"
@@ -64,12 +65,25 @@ export function SiteHeader({
         aria-hidden={open ? undefined : true}
         tabIndex={open ? 0 : -1}
         onClick={() => setOpen(false)}
+        {...trackAttrs({
+          buttonName: "Close menu",
+          buttonId: "header-menu-backdrop",
+          buttonLocation: "Header",
+        })}
       />
       <div className="topbar">
         <div className="container">
           <span>{site.topbar}</span>
           {site.phone ? (
-            <a href={`tel:${site.phone}`}>
+            <a
+              href={`tel:${site.phone}`}
+              {...trackAttrs({
+                event: "phone_click",
+                buttonName: "Call us",
+                buttonId: "header-phone",
+                buttonLocation: "Header top bar",
+              })}
+            >
               Call {site.phoneDisplay || site.phone} · 24/7 support
             </a>
           ) : null}
@@ -80,6 +94,11 @@ export function SiteHeader({
           className="brand"
           href={variant === "home" ? "/#home" : "/"}
           label={`${site.name} home`}
+          tracking={{
+            buttonName: "Home",
+            buttonId: "header-logo",
+            buttonLocation: "Header",
+          }}
         >
           <span className="brand-logo-frame">
             <Image
@@ -109,18 +128,40 @@ export function SiteHeader({
               href={link.href}
               current={normalize(link.href) === current}
               onClick={() => setOpen(false)}
+              tracking={{
+                buttonName: link.label,
+                buttonId: trackIdFromHref("header-nav", link.href),
+                buttonLocation: "Header navigation",
+              }}
             >
               {link.label}
             </CmsLink>
           ))}
           {site.headerCta.label ? (
-            <CmsLink className="mobile-plan" href={site.headerCta.href} onClick={() => setOpen(false)}>
+            <CmsLink
+              className="mobile-plan"
+              href={site.headerCta.href}
+              onClick={() => setOpen(false)}
+              tracking={{
+                buttonName: site.headerCta.label,
+                buttonId: "header-cta-mobile",
+                buttonLocation: "Header mobile menu",
+              }}
+            >
               {site.headerCta.label} <ArrowRightIcon size={16} />
             </CmsLink>
           ) : null}
         </nav>
         {site.headerCta.label ? (
-          <CmsLink className="button nav-button" href={site.headerCta.href}>
+          <CmsLink
+            className="button nav-button"
+            href={site.headerCta.href}
+            tracking={{
+              buttonName: site.headerCta.label,
+              buttonId: "header-cta",
+              buttonLocation: "Header",
+            }}
+          >
             {site.headerCta.label} <ArrowRightIcon size={16} />
           </CmsLink>
         ) : null}
@@ -131,6 +172,11 @@ export function SiteHeader({
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="primary-nav"
+          {...trackAttrs({
+            buttonName: open ? "Close menu" : "Open menu",
+            buttonId: "header-menu-toggle",
+            buttonLocation: "Header",
+          })}
         >
           {open ? <CloseIcon size={26} /> : <MenuIcon size={26} />}
         </button>

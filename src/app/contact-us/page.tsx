@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { ContactForm } from "@/components/ContactForm"
-import { JsonLd } from "@/components/JsonLd"
+import { trackAttrs } from "@/lib/analytics"
+import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
@@ -48,13 +49,29 @@ export default async function ContactPage({
             {page.intro.copy ? <p>{page.intro.copy}</p> : null}
             <div className="contact-cards">
               {shell.site.phone ? (
-                <a href={`tel:${shell.site.phone}`}>
+                <a
+                  href={`tel:${shell.site.phone}`}
+                  {...trackAttrs({
+                    event: "phone_click",
+                    buttonName: "Call us",
+                    buttonId: "contact-phone",
+                    buttonLocation: "Contact details",
+                  })}
+                >
                   <small>Call us</small>
                   <b>{shell.site.phoneDisplay || shell.site.phone}</b>
                 </a>
               ) : null}
               {shell.site.email ? (
-                <a href={`mailto:${shell.site.email}`}>
+                <a
+                  href={`mailto:${shell.site.email}`}
+                  {...trackAttrs({
+                    event: "email_click",
+                    buttonName: "Email us",
+                    buttonId: "contact-email",
+                    buttonLocation: "Contact details",
+                  })}
+                >
                   <small>Email us</small>
                   <b>{shell.site.email}</b>
                 </a>
@@ -75,8 +92,9 @@ export default async function ContactPage({
           />
         </div>
       </section>
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={page.seo.schema}
+        fallback={jsonGraph(
           webPage({
             name: page.seo.title,
             path: page.seo.path,

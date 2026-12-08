@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react"
 import { ArrowRightIcon } from "@/components/icons"
 import { TurnstileField } from "@/components/TurnstileField"
+import { pushToDataLayer } from "@/lib/analytics"
 import { withBasePath } from "@/lib/base-path"
 
 type Status = "idle" | "saving" | "saved" | "error"
@@ -66,7 +67,18 @@ export function NewsletterForm({
     if (whatsapp) {
       const message = ["Hello Namaste India 24,", "Please add me to the newsletter.", `Email: ${email}`].join("\n")
       window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
+      pushToDataLayer("whatsapp_click", {
+        button_name: "Newsletter WhatsApp",
+        button_id: "newsletter-whatsapp",
+        button_location: "Homepage newsletter",
+      })
     }
+    pushToDataLayer("generate_lead", {
+      form_name: "newsletter",
+      form_location: "Homepage newsletter",
+      button_name: "Subscribe",
+      button_id: "newsletter-submit",
+    })
     setStatus("saved")
     setNote("You are on the newsletter list. The team also has your subscription.")
     form.reset()

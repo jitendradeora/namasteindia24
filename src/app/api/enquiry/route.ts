@@ -26,6 +26,29 @@ function clientAddress(request: Request) {
   return (forwarded || request.headers.get("x-real-ip")?.trim() || "").slice(0, 80)
 }
 
+const recentAttempts = new Map<string, number[]>()
+
+function tooManyAttempts(address: string) {
+  const now = Date.now()
+  const key = address || "unknown"
+  const stamps = (recentAttempts.get(key) ?? []).filter((stamp) => now - stamp < 60_000)
+  if (stamps.length >= 8) {
+    recentAttempts.set(key, stamps)
+    return true
+  }
+  stamps.push(now)
+  recentAttempts.set(key, stamps)
+  if (recentAttempts.size > 5000) {
+    const oldest = recentAttempts.keys().next().value
+    if (oldest) recentAttempts.delete(oldest)
+  }
+  return false
+}
+
+function validEmail(value: string) {
+  return value.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+}
+
 export async function GET() {
   return NextResponse.json({ siteKey: env.turnstileSiteKey })
 }
@@ -35,9 +58,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enquiries are not configured." }, { status: 503 })
   }
 
+  const declaredLength = Number(request.headers.get("content-length") || "0")
+  if (Number.isFinite(declaredLength) && declaredLength > 32_768) {
+    return NextResponse.json({ error: "The enquiry is too large." }, { status: 413 })
+  }
+
+  if (tooManyAttempts(clientAddress(request))) {
+    return NextResponse.json({ error: "Too many enquiries. Please try again later." }, { status: 429 })
+  }
+
   let body: EnquiryBody
   try {
-    body = (await request.json()) as EnquiryBody
+    const raw = await request.text()
+    if (raw.length > 32_768) {
+      return NextResponse.json({ error: "The enquiry is too large." }, { status: 413 })
+    }
+    body = JSON.parse(raw) as EnquiryBody
   } catch {
     return NextResponse.json({ error: "Send the enquiry as JSON." }, { status: 400 })
   }
@@ -80,6 +116,10 @@ export async function POST(request: Request) {
     message: text(body.message, 4000),
     page: text(body.page, 180),
     company: "",
+  }
+
+  if (!validEmail(payload.email)) {
+    return NextResponse.json({ error: "Enter a valid email." }, { status: 400 })
   }
 
   let response: Response

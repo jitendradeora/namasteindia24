@@ -2,9 +2,11 @@ node_modules/
 dist/
 build/
 .next/
+.next-deploy/
 out/
 .cache/
 .env*
+!.env.example
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo

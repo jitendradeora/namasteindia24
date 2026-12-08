@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { trackAttrs, trackId } from "@/lib/analytics"
 import { ChevronDownIcon, PlusIcon } from "./icons"
 
 type Item = readonly [string, string]
@@ -27,6 +28,11 @@ export function FaqList({
                 aria-expanded={expanded}
                 aria-controls={panelId}
                 onClick={() => setOpen(expanded ? -1 : index)}
+                {...trackAttrs({
+                  buttonName: question,
+                  buttonId: `${trackId("faq-home", question)}-${index + 1}`,
+                  buttonLocation: "Homepage FAQ",
+                })}
               >
                 <span>{question}</span>
                 <b>
@@ -47,6 +53,11 @@ export function FaqList({
               aria-expanded={expanded}
               aria-controls={panelId}
               onClick={() => setOpen(expanded ? -1 : index)}
+              {...trackAttrs({
+                buttonName: question,
+                buttonId: `${trackId("faq-page", question)}-${index + 1}`,
+                buttonLocation: "FAQ page",
+              })}
             >
               <span>{question}</span>
               <b aria-hidden="true">

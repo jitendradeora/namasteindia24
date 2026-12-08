@@ -1,7 +1,7 @@
 import { CoverImage } from "@/components/CoverImage"
 import { NewsletterForm } from "@/components/NewsletterForm"
 import { FaqList } from "@/components/FaqList"
-import { JsonLd } from "@/components/JsonLd"
+import { PageSchema } from "@/components/JsonLd"
 import { SiteShell } from "@/components/SiteShell"
 import { TourCard } from "@/components/TourCard"
 import { CmsLink } from "@/components/CmsLink"
@@ -35,8 +35,9 @@ export function HomePage({ home, whatsapp }: { home: HomePageContent; whatsapp: 
             src={home.hero.image.url}
             alt={home.hero.image.alt}
             priority
+            quality={65}
             className="hero-cover"
-            sizes="100vw"
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1600px"
           />
         ) : null}
         <div className="shade" />
@@ -54,12 +55,28 @@ export function HomePage({ home, whatsapp }: { home: HomePageContent; whatsapp: 
           {home.hero.copy ? <p className="lead">{home.hero.copy}</p> : null}
           <div className="hero-actions">
             {home.hero.primaryCta.label ? (
-              <CmsLink className="button" href={home.hero.primaryCta.href}>
+              <CmsLink
+                className="button"
+                href={home.hero.primaryCta.href}
+                tracking={{
+                  buttonName: home.hero.primaryCta.label,
+                  buttonId: "home-hero-primary",
+                  buttonLocation: "Homepage hero",
+                }}
+              >
                 {home.hero.primaryCta.label} <ArrowRightIcon size={16} />
               </CmsLink>
             ) : null}
             {home.hero.secondaryCta.label ? (
-              <CmsLink className="underlink" href={home.hero.secondaryCta.href}>
+              <CmsLink
+                className="underlink"
+                href={home.hero.secondaryCta.href}
+                tracking={{
+                  buttonName: home.hero.secondaryCta.label,
+                  buttonId: "home-hero-secondary",
+                  buttonLocation: "Homepage hero",
+                }}
+              >
                 {home.hero.secondaryCta.label} <ArrowRightIcon size={16} />
               </CmsLink>
             ) : null}
@@ -89,7 +106,15 @@ export function HomePage({ home, whatsapp }: { home: HomePageContent; whatsapp: 
               <p key={paragraph}>{paragraph}</p>
             ))}
             {home.intro.linkLabel ? (
-              <CmsLink className="underlink dark" href={home.intro.linkUrl}>
+              <CmsLink
+                className="underlink dark"
+                href={home.intro.linkUrl}
+                tracking={{
+                  buttonName: home.intro.linkLabel,
+                  buttonId: "home-intro-link",
+                  buttonLocation: "Homepage introduction",
+                }}
+              >
                 {home.intro.linkLabel} <ArrowRightIcon size={16} />
               </CmsLink>
             ) : null}
@@ -108,7 +133,7 @@ export function HomePage({ home, whatsapp }: { home: HomePageContent; whatsapp: 
           </div>
           <div className="tour-grid">
             {home.tours.map((tour) => (
-              <TourCard key={tour.slug} tour={tour} showPerPerson />
+              <TourCard key={tour.slug} tour={tour} showPerPerson location="Homepage tours" />
             ))}
           </div>
         </div>
@@ -176,7 +201,15 @@ export function HomePage({ home, whatsapp }: { home: HomePageContent; whatsapp: 
             <h2>{home.faq.heading}</h2>
             {home.faq.copy ? <p className="soft">{home.faq.copy}</p> : null}
             {home.faq.linkLabel ? (
-              <CmsLink className="underlink dark" href={home.faq.linkUrl}>
+              <CmsLink
+                className="underlink dark"
+                href={home.faq.linkUrl}
+                tracking={{
+                  buttonName: home.faq.linkLabel,
+                  buttonId: "home-faq-link",
+                  buttonLocation: "Homepage FAQ",
+                }}
+              >
                 {home.faq.linkLabel} <ArrowRightIcon size={16} />
               </CmsLink>
             ) : null}
@@ -203,7 +236,15 @@ export function HomePage({ home, whatsapp }: { home: HomePageContent; whatsapp: 
           </h2>
           {home.closing.copy ? <p>{home.closing.copy}</p> : null}
           {home.closing.buttonLabel ? (
-            <CmsLink className="button" href={home.closing.buttonUrl}>
+            <CmsLink
+              className="button"
+              href={home.closing.buttonUrl}
+              tracking={{
+                buttonName: home.closing.buttonLabel,
+                buttonId: "home-closing-cta",
+                buttonLocation: "Homepage closing",
+              }}
+            >
               {home.closing.buttonLabel} <ArrowRightIcon size={16} />
             </CmsLink>
           ) : null}
@@ -215,8 +256,9 @@ export function HomePage({ home, whatsapp }: { home: HomePageContent; whatsapp: 
         copy={home.newsletter.copy}
         whatsapp={whatsapp}
       />
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={home.seo.schema}
+        fallback={jsonGraph(
           webPage({
             name: home.seo.title,
             path: "/",

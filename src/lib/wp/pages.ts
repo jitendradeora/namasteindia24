@@ -1,7 +1,7 @@
 import { cache } from "react"
 import { wpQuery } from "@/lib/wp/client"
 import { frontendHref } from "@/lib/wp/urls"
-import { mapMaragiaSeo, maragiaSeoFields, type MaragiaSeoNode, type SeoMetadata } from "@/lib/wp/seo"
+import { mapNamasteSeo, namasteSeoFields, type NamasteSeoNode, type SeoMetadata } from "@/lib/wp/seo"
 
 type ImageNode = { sourceUrl?: string | null; altText?: string | null } | null
 
@@ -16,7 +16,7 @@ type HeroNode = {
   image?: ImageNode
 } | null
 
-type SeoNode = MaragiaSeoNode
+type SeoNode = NamasteSeoNode
 
 function text(value: string | null | undefined) {
   return (value ?? "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#8217;|’/g, "’").replace(/\s+/g, " ").trim()
@@ -33,7 +33,7 @@ function image(node: ImageNode | undefined, fallback: string): PageImage {
 }
 
 function seo(node: SeoNode | undefined, fallbackTitle: string, fallbackDescription: string, heroImage: PageImage, path: string): PageSeo {
-  return mapMaragiaSeo(node, {
+  return mapNamasteSeo(node, {
     title: fallbackTitle,
     description: fallbackDescription,
     image: heroImage.url,
@@ -45,7 +45,7 @@ function seo(node: SeoNode | undefined, fallbackTitle: string, fallbackDescripti
 const pageFields = `
   title
   content
-  maragiaSeo { ${maragiaSeoFields} }
+  namasteSeo { ${namasteSeoFields} }
   hero { eyebrow title copy image { sourceUrl altText } }
 `
 
@@ -120,7 +120,7 @@ export type LegalPageContent = {
 type AboutData = {
   namastePage?: {
     title?: string | null
-    maragiaSeo?: SeoNode
+    namasteSeo?: SeoNode
     hero?: HeroNode
     aboutContent?: {
       story?: { eyebrow?: string | null; heading?: string | null; paragraphs?: (string | null)[] | null } | null
@@ -173,7 +173,7 @@ export const getAboutPage = cache(async (): Promise<AboutPage> => {
   const heroImage = image(page.hero.image, "/images/ab-ni24-1.png")
   const copy = text(page.hero.copy)
   return {
-    seo: seo(page.maragiaSeo, text(page.hero.title) || "About Us", copy, heroImage, "/about-us/"),
+    seo: seo(page.namasteSeo, text(page.hero.title) || "About Us", copy, heroImage, "/about-us/"),
     hero: { eyebrow: text(page.hero.eyebrow), title: text(page.hero.title), copy, image: heroImage },
     story: {
       eyebrow: text(content.story?.eyebrow),
@@ -217,7 +217,7 @@ export const getAboutPage = cache(async (): Promise<AboutPage> => {
 
 type FounderData = {
   namastePage?: {
-    maragiaSeo?: SeoNode
+    namasteSeo?: SeoNode
     hero?: HeroNode
     founderContent?: {
       story?: { eyebrow?: string | null; heading?: string | null; paragraphs?: (string | null)[] | null } | null
@@ -242,7 +242,7 @@ export const getFounderPage = cache(async (): Promise<FounderPage> => {
   const heroImage = image(page.hero.image, "/images/NI1.jpg")
   const description = text(page.hero.copy) || text(page.founderContent.story?.paragraphs?.[0])
   return {
-    seo: seo(page.maragiaSeo, text(page.hero.title) || "Meet Sunny", description, heroImage, "/about-me/"),
+    seo: seo(page.namasteSeo, text(page.hero.title) || "Meet Sunny", description, heroImage, "/about-me/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -263,7 +263,7 @@ export const getFounderPage = cache(async (): Promise<FounderPage> => {
 
 type GalleryData = {
   namastePage?: {
-    maragiaSeo?: SeoNode
+    namasteSeo?: SeoNode
     hero?: HeroNode
     galleryContent?: {
       eyebrow?: string | null
@@ -299,7 +299,7 @@ export const getGalleryPage = cache(async (): Promise<GalleryPage> => {
   })
   const heroImage = image(page.hero.image, images[0]?.src || "/images/tm-copy.jpg")
   return {
-    seo: seo(page.maragiaSeo, text(page.hero.title) || "Travel Gallery", text(page.hero.copy), heroImage, "/our-gallery/"),
+    seo: seo(page.namasteSeo, text(page.hero.title) || "Travel Gallery", text(page.hero.copy), heroImage, "/our-gallery/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -319,7 +319,7 @@ type SimplePageData = {
   namastePage?: {
     title?: string | null
     content?: string | null
-    maragiaSeo?: SeoNode
+    namasteSeo?: SeoNode
     hero?: HeroNode
     contactContent?: { eyebrow?: string | null; heading?: string | null; copy?: string | null } | null
     faqPageContent?: {
@@ -348,7 +348,7 @@ export const getContactPage = cache(async (): Promise<ContactPageContent> => {
   if (!page?.hero) throw new Error("The contact page is missing in WordPress.")
   const heroImage = image(page.hero.image, "/images/btm-copy.jpg")
   return {
-    seo: seo(page.maragiaSeo, text(page.hero.title) || "Contact Us", text(page.hero.copy), heroImage, "/contact-us/"),
+    seo: seo(page.namasteSeo, text(page.hero.title) || "Contact Us", text(page.hero.copy), heroImage, "/contact-us/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -379,7 +379,7 @@ export const getFaqPage = cache(async (): Promise<FaqPageContent> => {
   if (!page?.hero) throw new Error("The FAQ page is missing in WordPress.")
   const heroImage = image(page.hero.image, "/images/tm-copy.jpg")
   return {
-    seo: seo(page.maragiaSeo, text(page.hero.title) || "Frequently Asked Questions", text(page.hero.copy), heroImage, "/faq/"),
+    seo: seo(page.namasteSeo, text(page.hero.title) || "Frequently Asked Questions", text(page.hero.copy), heroImage, "/faq/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -417,7 +417,7 @@ type PostNode = {
     ctaLabel?: string | null
     ctaUrl?: string | null
   } | null
-  maragiaSeo?: SeoNode
+  namasteSeo?: SeoNode
 }
 
 function formatDate(value: string) {
@@ -461,7 +461,7 @@ const journalQuery = `
 `
 
 type JournalData = {
-  namastePage?: { maragiaSeo?: SeoNode; hero?: HeroNode } | null
+  namastePage?: { namasteSeo?: SeoNode; hero?: HeroNode } | null
   posts?: { nodes?: PostNode[] } | null
 }
 
@@ -471,7 +471,7 @@ export const getJournalPage = cache(async (): Promise<JournalPageContent> => {
   if (!page?.hero) throw new Error("The journal page is missing in WordPress.")
   const heroImage = image(page.hero.image, "/images/NI2.jpg")
   return {
-    seo: seo(page.maragiaSeo, text(page.hero.title) || "India Travel Journal", text(page.hero.copy), heroImage, "/blogs/"),
+    seo: seo(page.namasteSeo, text(page.hero.title) || "India Travel Journal", text(page.hero.copy), heroImage, "/blogs/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -496,7 +496,7 @@ const articleQuery = `
       featuredImage { node { sourceUrl altText } }
       kicker
       articleSidebar { eyebrow title copy ctaLabel ctaUrl }
-      maragiaSeo { ${maragiaSeoFields} }
+      namasteSeo { ${namasteSeoFields} }
     }
   }
 `
@@ -518,7 +518,7 @@ export const getJournalArticle = cache(async (slug: string): Promise<JournalArti
       ctaLabel: text(sidebar?.ctaLabel),
       ctaUrl: frontendHref(sidebar?.ctaUrl),
     },
-    seo: seo(post.maragiaSeo, item.title, item.excerpt, item.image, `/${item.slug}/`),
+    seo: seo(post.namasteSeo, item.title, item.excerpt, item.image, `/${item.slug}/`),
   }
 })
 
@@ -530,7 +530,7 @@ async function legalPage(role: "terms" | "privacy", path: string, fallbackImage:
   if (!page?.hero) throw new Error(`The ${role} page is missing in WordPress.`)
   const heroImage = image(page.hero.image, fallbackImage)
   return {
-    seo: seo(page.maragiaSeo, text(page.hero.title) || text(page.title), text(page.hero.copy), heroImage, path),
+    seo: seo(page.namasteSeo, text(page.hero.title) || text(page.title), text(page.hero.copy), heroImage, path),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title) || text(page.title),

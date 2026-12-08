@@ -155,6 +155,29 @@
   background: #8f4a16;
   transform: translateY(-2px);
 }
+.button:disabled {
+  opacity: 0.85;
+  cursor: wait;
+  transform: none;
+}
+.button:disabled:hover {
+  background: var(--orange);
+  transform: none;
+}
+.button-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: button-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .menu-button {
   display: none;
   background: none;
@@ -1670,6 +1693,9 @@ footer {
   background: var(--cream);
   padding: 56px 40px;
   text-align: center;
+  scroll-margin-top: 32px;
+  scroll-margin-bottom: 32px;
+  outline: none;
 }
 .enquiry-thanks h3 {
   font-family: var(--font-serif);

@@ -1,10 +1,11 @@
 import Link from "next/link"
+import { trackAttrs } from "@/lib/analytics"
 import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
 import { SITE_URL } from "@/lib/site"
 import { euroAmount, type CmsTour } from "@/lib/wp/tours"
 import { ArrowRightIcon, CheckIcon, CloseIcon } from "@/components/icons"
 import { DayAccordion } from "@/components/DayAccordion"
-import { JsonLd } from "@/components/JsonLd"
+import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 
@@ -91,7 +92,7 @@ export function TourView({ tour }: { tour: CmsTour }) {
                 <h2>Day-by-Day Itinerary</h2>
               </div>
             </div>
-            <DayAccordion sections={tour.itinerary} />
+            <DayAccordion sections={tour.itinerary} tourName={tour.name} />
           </div>
         </section>
       ) : null}
@@ -188,13 +189,20 @@ export function TourView({ tour }: { tour: CmsTour }) {
           <Link
             className="button"
             href={`/contact-us/?type=Tour%20enquiry&interest=${encodeURIComponent(tour.name)}`}
+            {...trackAttrs({
+              buttonName: "Talk to a local expert",
+              buttonId: "tour-enquiry",
+              buttonLocation: "Tour booking bar",
+              tourName: tour.name,
+            })}
           >
             Talk to a local expert <ArrowRightIcon size={16} />
           </Link>
         </div>
       </section>
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={tour.seo.schema}
+        fallback={jsonGraph(
           webPage({ name: tour.title, path: tour.path, description: tour.description }),
           breadcrumb([
             { name: "Home", path: "/" },

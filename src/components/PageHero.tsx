@@ -15,7 +15,13 @@ export function PageHero({
 }) {
   return (
     <section className="page-hero">
-      <CoverImage src={image} alt={alt} priority sizes="100vw" />
+      <CoverImage
+        src={image}
+        alt={alt}
+        priority
+        quality={65}
+        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 100vw, 1600px"
+      />
       <div className="shade" />
       <div className="container">
         <p className="eyebrow light">{eyebrow}</p>

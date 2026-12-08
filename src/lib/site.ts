@@ -1,4 +1,4 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://namasteindia24.com").replace(/\/$/, "")
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.namasteindia24.com").replace(/\/$/, "")
 export const SITE_NAME = "Namaste India 24"
 export const PHONE_DISPLAY = "+91 97993 58830"
 export const PHONE_TEL = "+919799358830"

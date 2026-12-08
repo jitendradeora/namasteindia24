@@ -45,12 +45,12 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     host: SITE_URL,
   }
   try {
-    const data = await wpQuery<{ maragiaSeoSettings?: { robotsTxt?: string | null } | null }>(`
+    const data = await wpQuery<{ namasteSeoSettings?: { robotsTxt?: string | null } | null }>(`
       query SeoRobots {
-        maragiaSeoSettings { robotsTxt }
+        namasteSeoSettings { robotsTxt }
       }
     `)
-    const rules = rulesFromText(data.maragiaSeoSettings?.robotsTxt ?? "")
+    const rules = rulesFromText(data.namasteSeoSettings?.robotsTxt ?? "")
     if (rules.length === 0) return fallback
     return { rules, sitemap: `${SITE_URL}/sitemap.xml`, host: SITE_URL }
   } catch {

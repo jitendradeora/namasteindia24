@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { CmsLink } from "@/components/CmsLink"
-import { JsonLd } from "@/components/JsonLd"
+import { trackAttrs, trackIdFromHref } from "@/lib/analytics"
+import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import { prepareHtml } from "@/lib/html"
@@ -25,17 +26,35 @@ export async function LegalView({ page }: { page: LegalPageContent }) {
           <aside>
             <p className="eyebrow">Legal information</p>
             {shell.legal.map((link) => (
-              <CmsLink key={`${link.label}-${link.href}`} href={link.href}>
+              <CmsLink
+                key={`${link.label}-${link.href}`}
+                href={link.href}
+                tracking={{
+                  buttonName: link.label,
+                  buttonId: trackIdFromHref("legal-nav", link.href),
+                  buttonLocation: "Legal sidebar",
+                }}
+              >
                 {link.label}
               </CmsLink>
             ))}
-            <Link href="/contact-us/">Contact us</Link>
+            <Link
+              href="/contact-us/"
+              {...trackAttrs({
+                buttonName: "Contact us",
+                buttonId: "legal-contact",
+                buttonLocation: "Legal sidebar",
+              })}
+            >
+              Contact us
+            </Link>
           </aside>
           <article className="prose" dangerouslySetInnerHTML={{ __html: prepareHtml(page.html) }} />
         </div>
       </section>
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={page.seo.schema}
+        fallback={jsonGraph(
           webPage({ name: page.seo.title, path: page.seo.path, description: page.seo.description }),
           breadcrumb([
             { name: "Home", path: "/" },

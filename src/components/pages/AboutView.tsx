@@ -1,6 +1,6 @@
 import { CmsLink } from "@/components/CmsLink"
 import { ArrowRightIcon } from "@/components/icons"
-import { JsonLd } from "@/components/JsonLd"
+import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
@@ -95,14 +95,23 @@ export function AboutView({ page }: { page: AboutPage }) {
             {page.cta.copy ? <p>{page.cta.copy}</p> : null}
           </div>
           {page.cta.buttonLabel ? (
-            <CmsLink className="button" href={page.cta.buttonUrl}>
+            <CmsLink
+              className="button"
+              href={page.cta.buttonUrl}
+              tracking={{
+                buttonName: page.cta.buttonLabel,
+                buttonId: "about-cta",
+                buttonLocation: "About closing",
+              }}
+            >
               {page.cta.buttonLabel} <ArrowRightIcon size={16} />
             </CmsLink>
           ) : null}
         </div>
       </section>
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={page.seo.schema}
+        fallback={jsonGraph(
           webPage({
             name: page.seo.title,
             path: page.seo.path,
@@ -140,15 +149,24 @@ export function FounderView({ page }: { page: FounderPage }) {
               <p key={paragraph}>{paragraph}</p>
             ))}
             {page.cta.label ? (
-              <CmsLink className="button" href={page.cta.url}>
+              <CmsLink
+                className="button"
+                href={page.cta.url}
+                tracking={{
+                  buttonName: page.cta.label,
+                  buttonId: "founder-cta",
+                  buttonLocation: "Founder story",
+                }}
+              >
                 {page.cta.label} <ArrowRightIcon size={16} />
               </CmsLink>
             ) : null}
           </div>
         </div>
       </section>
-      <JsonLd
-        data={jsonGraph(
+      <PageSchema
+        schema={page.seo.schema}
+        fallback={jsonGraph(
           webPage({
             name: page.seo.title,
             path: page.seo.path,

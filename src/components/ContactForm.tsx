@@ -1,6 +1,7 @@
 "use client"
 
-import { FormEvent, useState } from "react"
+import { FormEvent, useEffect, useRef, useState } from "react"
+import { publicLabel, pushToDataLayer, trackAttrs } from "@/lib/analytics"
 import { withBasePath } from "@/lib/base-path"
 import { TurnstileField } from "./TurnstileField"
 import { ArrowRightIcon } from "./icons"
@@ -24,7 +25,22 @@ export function ContactForm({
   const [turnstileReset, setTurnstileReset] = useState(0)
   const [sent, setSent] = useState(false)
   const [whatsappText, setWhatsappText] = useState("")
+  const thanksRef = useRef<HTMLDivElement>(null)
   const type = enquiryTypes.includes(initialType) ? initialType : enquiryTypes[0] || ""
+
+  useEffect(() => {
+    if (!sent) return
+
+    // Delay slightly so the thank-you block is painted before scrolling (esp. mobile).
+    const timer = window.setTimeout(() => {
+      const thanks = thanksRef.current
+      if (!thanks) return
+      thanks.scrollIntoView({ behavior: "smooth", block: "center" })
+      thanks.focus({ preventScroll: true })
+    }, 50)
+
+    return () => window.clearTimeout(timer)
+  }, [sent])
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -75,6 +91,17 @@ export function ContactForm({
       return
     }
 
+    const tourName =
+      initialInterest && fields.interest === initialInterest ? publicLabel(initialInterest, 120) : ""
+    pushToDataLayer("generate_lead", {
+      form_name: "contact_enquiry",
+      form_location: "Contact page",
+      button_name: "Send one enquiry",
+      button_id: "contact-enquiry-submit",
+      enquiry_type: publicLabel(fields.type, 80),
+      tour_name: tourName,
+    })
+
     const message = [
       "Hello Namaste India 24,",
       `My name is ${fields.name}.`,
@@ -97,7 +124,13 @@ export function ContactForm({
 
   if (sent) {
     return (
-      <div className="enquiry-thanks" role="status">
+      <div
+        className="enquiry-thanks"
+        role="status"
+        aria-live="polite"
+        tabIndex={-1}
+        ref={thanksRef}
+      >
         <p className="eyebrow">Enquiry received</p>
         <h3>Thank you for reaching us</h3>
         <p>Our team will connect with you soon.</p>
@@ -107,19 +140,36 @@ export function ContactForm({
             href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappText)}`}
             target="_blank"
             rel="noopener noreferrer"
+            {...trackAttrs({
+              event: "whatsapp_click",
+              buttonName: "Continue on WhatsApp",
+              buttonId: "contact-whatsapp",
+              buttonLocation: "Contact form",
+            })}
           >
             Continue on WhatsApp <ArrowRightIcon size={16} />
           </a>
         ) : null}
-        <button className="button button-quiet" type="button" onClick={() => setSent(false)}>
+        <button
+          className="button button-quiet"
+          type="button"
+          onClick={() => setSent(false)}
+          {...trackAttrs({
+            buttonName: "Send another enquiry",
+            buttonId: "contact-another",
+            buttonLocation: "Contact form",
+          })}
+        >
           Send another enquiry
         </button>
       </div>
     )
   }
 
+  const isSending = status === "saving"
+
   return (
-    <form onSubmit={submit} aria-label="Tour enquiry">
+    <form onSubmit={submit} aria-label="Tour enquiry" aria-busy={isSending}>
       <label>
         Enquiry type
         <select name="type" defaultValue={type}>
@@ -160,8 +210,17 @@ export function ContactForm({
       </label>
       <input className="hp-field" tabIndex={-1} autoComplete="off" name="company" aria-hidden="true" />
       <TurnstileField resetKey={turnstileReset} onToken={setTurnstileToken} />
-      <button className="button" type="submit" disabled={status === "saving"}>
-        {status === "saving" ? "Saving…" : "Send one enquiry"} <ArrowRightIcon size={16} />
+      <button className="button" type="submit" disabled={isSending}>
+        {isSending ? (
+          <>
+            <span className="button-spinner" aria-hidden="true" />
+            Sending...
+          </>
+        ) : (
+          <>
+            Send one enquiry <ArrowRightIcon size={16} />
+          </>
+        )}
       </button>
       {note ? (
         <p className="form-note" role="status">
