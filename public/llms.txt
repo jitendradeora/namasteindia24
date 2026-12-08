@@ -4,7 +4,7 @@
 
 Namaste India 24 plans tailor-made private tours and small-group journeys across India and Nepal. The company is based in Udaipur, Rajasthan. The public site is English only. Visitors browse tours, the travel journal, the gallery, and the founder story, then send a contact or newsletter enquiry.
 
-This file follows the [llms.txt](https://llmstxt.org/) convention. It describes the public site. The matching CMS description is [cms.namasteindia24.com/llms.txt](https://cms.namasteindia24.com/llms.txt).
+This file follows the [llms.txt](https://llmstxt.org/) convention. It describes the public site only. The CMS host does not publish an llms.txt file.
 
 **How the two sites fit together**
 
@@ -120,7 +120,6 @@ WordPress menu and button URLs are rewritten into frontend paths before they are
 - [Sitemap](https://namasteindia24.com/sitemap.xml): Public URLs for fixed pages, tours, and journal entries.
 - [Robots](https://namasteindia24.com/robots.txt): Crawler rules from the CMS, with the sitemap URL.
 - [This file](https://namasteindia24.com/llms.txt): Public frontend guide for language models.
-- [CMS llms.txt](https://cms.namasteindia24.com/llms.txt): Headless WordPress guide.
 
 ## Optional
 
