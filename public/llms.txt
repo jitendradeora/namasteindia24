@@ -1,43 +1,25 @@
 # Namaste India 24
 
-> Public travel website for Namaste India 24. Next.js is the public frontend. WordPress at cms.namasteindia24.com is the headless CMS and is not the public website.
+> Public travel website for Namaste India 24. Namaste India 24 plans tailor-made private tours and small-group journeys across India and Nepal.
 
-Namaste India 24 plans tailor-made private tours and small-group journeys across India and Nepal. The company is based in Udaipur, Rajasthan. The public site is English only. Visitors browse tours, the travel journal, the gallery, and the founder story, then send a contact or newsletter enquiry.
+The company is based in Udaipur, Rajasthan. The public site is English only. Visitors browse tours, the travel journal, the gallery, and the founder story, then send a contact or newsletter enquiry.
 
-This file follows the [llms.txt](https://llmstxt.org/) convention. It describes the public site only. The CMS host does not publish an llms.txt file.
-
-**How the two sites fit together**
-
-- **Public frontend:** [https://namasteindia24.com/](https://namasteindia24.com/). This is the site people and search engines should use. `www.namasteindia24.com` is the same frontend.
-- **Headless CMS:** [https://cms.namasteindia24.com/](https://cms.namasteindia24.com/). Editors manage pages, tours, journal entries, FAQs, menus, and SEO here. Public theme requests on that host are redirected to this frontend. WordPress admin, the REST API, and GraphQL stay on the CMS host.
-- **Content flow:** The Next.js server requests published content from `https://cms.namasteindia24.com/graphql` (WPGraphQL). Pages are rendered on the server and cached for about 60 seconds. Tour and journal photographs are loaded from `https://cms.namasteindia24.com/wp-content/uploads/`.
-- **What this frontend does not store:** Page copy, tour itineraries, menus, and SEO fields live in WordPress. This app maps that content onto fixed routes.
-
-**Frontend stack**
-
-- Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS 4.
-- Production build is a standalone Node server, with trailing slashes on page URLs.
-- Fonts are DM Sans for body text and Marcellus for display text, loaded with `next/font`.
-- Images are served as AVIF and WebP through the Next.js image optimizer. Remote CMS uploads are allowed from `cms.namasteindia24.com`.
-- Google Tag Manager is included in the root layout.
-- Contact and newsletter forms use a Cloudflare Turnstile check in the browser. The Next.js route at `/api/enquiry/` verifies that check, stores the enquiry in WordPress, and, for newsletter signups, adds the address in Brevo. Private keys stay on the server.
+This file follows the [llms.txt](https://llmstxt.org/) convention. It describes the public website at [https://namasteindia24.com/](https://namasteindia24.com/). `www.namasteindia24.com` is the same site.
 
 **Public routes**
 
-Fixed pages, each with a trailing slash:
-
 - `/` — homepage: hero, featured tours, reasons to travel, guest reviews, a short FAQ, a closing call to action, and a newsletter form.
-- `/india-tour/` — India tour category. Lists published tours in the `india-tours` category.
-- `/nepal-tour/` — Nepal tour category. Lists published tours in the `nepal-tours` category.
+- `/india-tour/` — India tours.
+- `/nepal-tour/` — Nepal tours.
 - `/about-us/` — company story, benefits, mission, principles, and why travellers choose the company.
 - `/about-me/` — founder page for Suryabhan “Sunny” Purawat.
 - `/our-gallery/` — guest and journey photographs.
 - `/blogs/` — travel journal index.
-- `/contact-us/` — contact details and the tour enquiry form. A `type` query can preselect the enquiry type.
+- `/contact-us/` — contact details and the tour enquiry form.
 - `/faq/` — frequently asked questions.
 - `/terms-and-conditions/` — terms.
 - `/privacy-policy/` — privacy policy.
-- `/{slug}/` — one published tour or one journal article. Tours are preferred when a slug exists as a tour.
+- `/{slug}/` — one published tour or one journal article.
 
 Current tour pages:
 
@@ -45,48 +27,24 @@ Current tour pages:
 - `/tour-india-gujarat-22-days/` — Gujarat Heritage Safari (India).
 - `/north-india-trip-22-days/` — North India Trip (India).
 - `/tour-india-15-days/` — Royal India Journey (India).
-- `/tour-india-nepal-22-days/` — Tour India & Nepal (Nepal category).
-- `/tour-india-rajasthan-nepal-30-days/` — Grand India & Nepal (Nepal category).
+- `/tour-india-nepal-22-days/` — Tour India & Nepal (Nepal).
+- `/tour-india-rajasthan-nepal-30-days/` — Grand India & Nepal (Nepal).
 
 Current journal page:
 
 - `/nepal-trip-planning-guide/` — Nepal Trip Planning Guide.
 
-Tour regions used for filtering are India & Nepal, Rajasthan, Gujarat, and North India. A new published tour or journal entry appears at `/{slug}/` and in `/sitemap.xml` without a new frontend route file. `/our-blogs` and `/our-blogs/` permanently redirect to `/blogs/`.
-
-Header and footer links come from WordPress menus: home header, inner header, footer Explore, footer Company, and footer Legal.
-
-**SEO**
-
-Metadata is generated on the server from WordPress.
-
-- Each public page calls `generateMetadata`. Titles, descriptions, canonical URLs, keywords, Open Graph, Twitter cards, and index or follow flags come from the CMS field `namasteSeo`.
-- The root layout sets the site name, a title template, a default description, icons, a default share image, and `lang="en"`.
-- JSON-LD is printed from `namasteSeo.schema.raw` when WordPress supplies it. Otherwise the layout emits a schema.org graph for a TravelAgency and a WebSite. Tour, FAQ, article, and breadcrumb nodes are produced in the CMS.
-- `/sitemap.xml` lists the fixed pages, every published tour slug, and every journal entry. It is regenerated from WPGraphQL about every 60 seconds.
-- `/robots.txt` uses the robots rules stored in WordPress (`namasteSeoSettings.robotsTxt`). If that query fails, the fallback allows all crawlers. The sitemap URL is included either way.
-- Response headers include `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, and a Permissions-Policy that disables camera, microphone, and geolocation.
-
-**WPGraphQL queries this frontend uses**
-
-All of these are read from `https://cms.namasteindia24.com/graphql`:
-
-- `namasteSettings` — site name, phone, email, address, logos, header text, social links, and enquiry types.
-- Menus by location: `PRIMARY_HOME`, `PRIMARY_INNER`, `FOOTER_EXPLORE`, `FOOTER_COMPANY`, `FOOTER_LEGAL`.
-- `namastePage(role:)` — one fixed page. Roles are `home`, `about`, `about-me`, `gallery`, `journal`, `contact`, `faq`, `terms`, and `privacy`.
-- `namasteTours` and `namasteTourCategory` — tour lists and the India or Nepal category pages. Tour fields include days, prices, rating, route, itinerary, inclusions, exclusions, seasons, and images.
-- Journal entries are WordPress posts, with a kicker and an article sidebar.
-- `namasteFaqs` — questions and answers. Some are marked for the homepage.
-- `namasteSeo` on pages, tours, posts, and tour categories, plus `namasteSeoSettings` for the global schema and robots.txt.
-
-WordPress menu and button URLs are rewritten into frontend paths before they are rendered. Category slugs `india-tours` and `nepal-tours` become `/india-tour/` and `/nepal-tour/`.
+Tour regions are India & Nepal, Rajasthan, Gujarat, and North India. `/our-blogs` and `/our-blogs/` redirect to `/blogs/`.
 
 **Contact**
 
-- Public email: info@namasteindia24.com
-- Public phone and WhatsApp: +91 97993 58830
-- Public address used in structured data: 709 D, Sector 11, Udaipur, Rajasthan, India
-- Social profiles: [Facebook](https://www.facebook.com/namasteindia24travelagency/), [Instagram](https://www.instagram.com/namasteindia.24/), [Pinterest](https://www.pinterest.com/namasteindia24/), [YouTube](https://www.youtube.com/@NamasteIndia24TravelAgency)
+- Email: info@namasteindia24.com
+- Phone and WhatsApp: +91 97993 58830
+- Address: 709 D, Sector 11, Udaipur, Rajasthan, India
+- [Facebook](https://www.facebook.com/namasteindia24travelagency/)
+- [Instagram](https://www.instagram.com/namasteindia.24/)
+- [Pinterest](https://www.pinterest.com/namasteindia24/)
+- [YouTube](https://www.youtube.com/@NamasteIndia24TravelAgency)
 
 ## Public pages
 
@@ -117,11 +75,6 @@ WordPress menu and button URLs are rewritten into frontend paths before they are
 
 ## Machine-readable files
 
-- [Sitemap](https://namasteindia24.com/sitemap.xml): Public URLs for fixed pages, tours, and journal entries.
-- [Robots](https://namasteindia24.com/robots.txt): Crawler rules from the CMS, with the sitemap URL.
-- [This file](https://namasteindia24.com/llms.txt): Public frontend guide for language models.
-
-## Optional
-
-- [WordPress GraphQL endpoint](https://cms.namasteindia24.com/graphql): Public read API for published content. It is not a substitute for the public pages.
-- [WPGraphQL documentation](https://www.wpgraphql.com/docs/introduction): Schema used by the CMS.
+- [Sitemap](https://namasteindia24.com/sitemap.xml): Public URLs for pages, tours, and journal entries.
+- [Robots](https://namasteindia24.com/robots.txt): Crawler rules, with the sitemap URL.
+- [This file](https://namasteindia24.com/llms.txt): Public site guide for language models.
