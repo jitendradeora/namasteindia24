@@ -88,8 +88,28 @@ export async function proxy(request: NextRequest) {
   const exists = await publishedSlugExists(slug)
   if (exists !== false) return NextResponse.next()
 
-  const url = request.nextUrl.clone()
-  url.pathname = "/__namaste/missing-page/"
-  url.search = ""
-  return NextResponse.rewrite(url)
+  // A rewrite header is followed by the public proxy as HTTPS to localhost and
+  // becomes a 500. Fetch the normal unmatched-route 404 and return its HTML.
+  const port = process.env.PORT || "3000"
+  try {
+    const rendered = await fetch(`http://127.0.0.1:${port}/missing/nested/page/`, {
+      headers: { accept: "text/html" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(8000),
+    })
+    const html = await rendered.text()
+    if (rendered.status !== 404 || !html.includes("<h1")) return NextResponse.next()
+    return new NextResponse(request.method === "HEAD" ? null : html, {
+      status: 404,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "x-robots-tag": "noindex, nofollow",
+      },
+    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "network error"
+    console.error(`404 render failed for "${slug}": ${message}`)
+    return NextResponse.next()
+  }
 }
