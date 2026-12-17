@@ -73,6 +73,7 @@ export type HomeTour = {
   rating: string
   tags: string[]
   image: string
+  imageAlt: string
   region: string
 }
 
@@ -513,6 +514,7 @@ export const getHomePage = cache(async (): Promise<HomePageContent> => {
           rating: text(fields?.rating),
           tags: (fields?.tags ?? []).map((tag) => text(tag)).filter(Boolean),
           image: card.url,
+          imageAlt: card.alt,
           region: text(fields?.region),
         },
       ]

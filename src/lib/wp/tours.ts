@@ -136,6 +136,7 @@ function cardTour(node: TourNode): HomeTour | null {
     rating: text(fields?.rating),
     tags: lines(fields?.tags),
     image,
+    imageAlt: text(fields?.cardImage?.altText),
     region: text(fields?.region),
   }
 }

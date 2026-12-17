@@ -31,7 +31,7 @@ export function TourCard({
         >
           <CoverImage
             src={tour.image}
-            alt=""
+            alt={tour.imageAlt}
             sizes="(max-width: 560px) 92vw, (max-width: 1000px) 46vw, 360px"
             quality={65}
           />
