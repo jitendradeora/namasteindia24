@@ -53,11 +53,11 @@ export const organization = {
   logo: `${SITE_URL}/brand/namaste-india-24-logo.webp`,
   image: `${SITE_URL}/images/rj-copy.jpg`,
   telephone: "+91-97993-58830",
-  email: "info@namasteindia24.com",
+  email: "namasteindia507@gmail.com",
   sameAs: SOCIAL_LINKS.map((link) => link.href),
   priceRange: "€€",
   description:
-    "Tailor-made private tours and small-group journeys across India and Nepal.",
+    "Travel with local friends in India on private tours and journeys across India, Nepal and North India, with authentic experiences and 24/7 support.",
   address: {
     "@type": "PostalAddress",
     streetAddress: "709 D, Sector 11",
@@ -86,7 +86,7 @@ export const organization = {
   contactPoint: {
     "@type": "ContactPoint",
     telephone: "+91-97993-58830",
-    email: "info@namasteindia24.com",
+    email: "namasteindia507@gmail.com",
     contactType: "customer support",
     availableLanguage: "English",
     areaServed: ["IN", "NP"],

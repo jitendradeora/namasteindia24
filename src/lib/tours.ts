@@ -182,7 +182,7 @@ export const tours: Tour[] = [
     title: "Gujarat & Rajasthan Heritage Safari",
     days: 22,
     listPrice: "€2,950",
-    price: "€2,750",
+    price: "€2,950",
     rating: "4.7",
     tags: ["Culture", "Safari", "Desert"],
     image: "/images/RJ-GJ-1.png",
@@ -191,7 +191,7 @@ export const tours: Tour[] = [
     intro:
       "Travel from royal lake cities to Kutch’s white desert, Asiatic lion country and coastal Diu. Hidden craftsmanship, wildlife and changing landscapes reveal a surprising side of India.",
     description:
-      "A 22-day Gujarat and Rajasthan heritage safari with Kutch, Gir lions, Diu and Ahmedabad. From €2,750.",
+      "A 22-day Gujarat and Rajasthan heritage safari with Kutch, Gir lions, Diu and Ahmedabad. From €2,950.",
     route:
       "Delhi → Ranthambore → Pushkar → Jawasiya → Udaipur → Bajana → Bhuj → Junagadh → Sasan Gir → Diu → Bhavnagar → Ahmedabad",
     stops: [

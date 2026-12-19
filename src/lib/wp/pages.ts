@@ -173,7 +173,7 @@ export const getAboutPage = cache(async (): Promise<AboutPage> => {
   const heroImage = image(page.hero.image, "/images/ab-ni24-1.png")
   const copy = text(page.hero.copy)
   return {
-    seo: seo(page.namasteSeo, text(page.hero.title) || "About Us", copy, heroImage, "/about-us/"),
+    seo: seo(page.namasteSeo, "About Our India and Nepal Travel Team", copy || "Namaste India 24 crafts private and small-group journeys through Rajasthan, India and Nepal, with personal itineraries and 24/7 support.", heroImage, "/about-us/"),
     hero: { eyebrow: text(page.hero.eyebrow), title: text(page.hero.title), copy, image: heroImage },
     story: {
       eyebrow: text(content.story?.eyebrow),
@@ -242,7 +242,7 @@ export const getFounderPage = cache(async (): Promise<FounderPage> => {
   const heroImage = image(page.hero.image, "/images/NI1.jpg")
   const description = text(page.hero.copy) || text(page.founderContent.story?.paragraphs?.[0])
   return {
-    seo: seo(page.namasteSeo, text(page.hero.title) || "Meet Sunny", description, heroImage, "/about-me/"),
+    seo: seo(page.namasteSeo, "Meet Sunny, Founder and India Tour Host", description || "Meet Suryabhan Sunny Purawat, founder of Namaste India 24, and how small-group and tailor-made India and Nepal tours are planned.", heroImage, "/about-me/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -299,7 +299,7 @@ export const getGalleryPage = cache(async (): Promise<GalleryPage> => {
   })
   const heroImage = image(page.hero.image, images[0]?.src || "/images/tm-copy.jpg")
   return {
-    seo: seo(page.namasteSeo, text(page.hero.title) || "Travel Gallery", text(page.hero.copy), heroImage, "/our-gallery/"),
+    seo: seo(page.namasteSeo, "India Travel Gallery of Real Guest Photos", text(page.hero.copy) || "See real guest photos from Namaste India 24 journeys across India and Nepal, including Rajasthan, family holidays and shared meals.", heroImage, "/our-gallery/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -348,7 +348,7 @@ export const getContactPage = cache(async (): Promise<ContactPageContent> => {
   if (!page?.hero) throw new Error("The contact page is missing in WordPress.")
   const heroImage = image(page.hero.image, "/images/btm-copy.jpg")
   return {
-    seo: seo(page.namasteSeo, text(page.hero.title) || "Contact Us", text(page.hero.copy), heroImage, "/contact-us/"),
+    seo: seo(page.namasteSeo, "Contact Our India and Nepal Tour Team", text(page.hero.copy) || "Contact Namaste India 24 to plan a private or small-group India or Nepal tour. Call, email or send an enquiry to our Udaipur team.", heroImage, "/contact-us/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -379,7 +379,7 @@ export const getFaqPage = cache(async (): Promise<FaqPageContent> => {
   if (!page?.hero) throw new Error("The FAQ page is missing in WordPress.")
   const heroImage = image(page.hero.image, "/images/tm-copy.jpg")
   return {
-    seo: seo(page.namasteSeo, text(page.hero.title) || "Frequently Asked Questions", text(page.hero.copy), heroImage, "/faq/"),
+    seo: seo(page.namasteSeo, "India Tour Booking FAQs and Travel Help", text(page.hero.copy) || "Find answers about Namaste India 24 India and Nepal tours, bookings, custom itineraries, payments, changes and 24/7 travel support.", heroImage, "/faq/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -471,7 +471,7 @@ export const getJournalPage = cache(async (): Promise<JournalPageContent> => {
   if (!page?.hero) throw new Error("The journal page is missing in WordPress.")
   const heroImage = image(page.hero.image, "/images/NI2.jpg")
   return {
-    seo: seo(page.namasteSeo, text(page.hero.title) || "India Travel Journal", text(page.hero.copy), heroImage, "/blogs/"),
+    seo: seo(page.namasteSeo, "India and Nepal Travel Journal Guides", text(page.hero.copy) || "Read India and Nepal travel guides, trip planning advice and practical tips for meaningful journeys from the Namaste India 24 team.", heroImage, "/blogs/"),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title),
@@ -530,7 +530,16 @@ async function legalPage(role: "terms" | "privacy", path: string, fallbackImage:
   if (!page?.hero) throw new Error(`The ${role} page is missing in WordPress.`)
   const heroImage = image(page.hero.image, fallbackImage)
   return {
-    seo: seo(page.namasteSeo, text(page.hero.title) || text(page.title), text(page.hero.copy), heroImage, path),
+    seo: seo(
+      page.namasteSeo,
+      role === "privacy" ? "Privacy Policy and Personal Data Use" : "Terms and Conditions for Tour Bookings",
+      text(page.hero.copy) ||
+        (role === "privacy"
+          ? "Learn how Namaste India 24 collects, uses, protects and shares personal information from the website, cookies and travel enquiries."
+          : "Read Namaste India 24 terms for India and Nepal tour enquiries, bookings, payments, changes, cancellations and traveller duties."),
+      heroImage,
+      path,
+    ),
     hero: {
       eyebrow: text(page.hero.eyebrow),
       title: text(page.hero.title) || text(page.title),

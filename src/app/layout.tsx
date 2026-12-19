@@ -29,11 +29,11 @@ const marcellus = Marcellus({
 export const metadata: Metadata = {
   metadataBase: new URL(new URL(SITE_URL).origin),
   title: {
-    default: `India & Nepal Tours | ${SITE_NAME}`,
+    default: `India & Nepal Tours and Travel Journeys | ${SITE_NAME}`,
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Discover tailor-made private tours and small-group journeys across India and Nepal with local experts, authentic experiences and 24/7 support.",
+    "Travel with local friends in India on private tours and journeys across India, Nepal and North India, with authentic experiences and 24/7 support.",
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
@@ -55,17 +55,17 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     locale: "en_US",
-    title: `India & Nepal Tours | ${SITE_NAME}`,
+    title: `India & Nepal Tours and Travel Journeys | ${SITE_NAME}`,
     description:
-      "Discover tailor-made private tours and small-group journeys across India and Nepal with local experts, authentic experiences and 24/7 support.",
+      "Travel with local friends in India on private tours and journeys across India, Nepal and North India, with authentic experiences and 24/7 support.",
     url: SITE_URL,
     images: [{ url: DEFAULT_OG_IMAGE, alt: `${SITE_NAME} travel experiences` }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `India & Nepal Tours | ${SITE_NAME}`,
+    title: `India & Nepal Tours and Travel Journeys | ${SITE_NAME}`,
     description:
-      "Discover tailor-made private tours and small-group journeys across India and Nepal with local experts, authentic experiences and 24/7 support.",
+      "Travel with local friends in India on private tours and journeys across India, Nepal and North India, with authentic experiences and 24/7 support.",
     images: [DEFAULT_OG_IMAGE],
   },
   robots: {

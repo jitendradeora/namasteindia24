@@ -350,7 +350,11 @@ function benefitIcon(value: string | null | undefined): HomeBenefit["icon"] {
   return benefitIcons.has(icon) ? (icon as HomeBenefit["icon"]) : "crosshair"
 }
 
+const FALLBACK_TITLE = "India & Nepal Tours and Travel Journeys"
 const FALLBACK_DESCRIPTION =
+  "Travel with local friends in India on private tours and journeys across India, Nepal and North India, with authentic experiences and 24/7 support."
+const LEGACY_HOME_TITLE = "India & Nepal Tours"
+const LEGACY_HOME_DESCRIPTION =
   "Discover tailor-made private tours and small-group journeys across India and Nepal with local experts, authentic experiences and 24/7 support."
 
 export const getShell = cache(async (): Promise<SiteShellContent> => {
@@ -400,21 +404,30 @@ export const getHomePage = cache(async (): Promise<HomePageContent> => {
   }
 
   const heroImage = image(page.hero.image)
-  const fallbackTitle = "India & Nepal Tours"
   const seo = mapNamasteSeo(page.namasteSeo, {
-    title: text(page.hero.title) || fallbackTitle,
+    title: text(page.hero.title) || FALLBACK_TITLE,
     description: text(page.hero.copy) || FALLBACK_DESCRIPTION,
     image: heroImage?.url || "/images/rj-copy.jpg",
     imageAlt: heroImage?.alt,
     path: "/",
   })
-  // CMS often stores a bare "Home" title; use a keyword-rich default instead.
-  if (/^home$/i.test(seo.title.trim()) || /^home\s*[|–-]/i.test(seo.title.trim())) {
-    seo.title = fallbackTitle
-    seo.ogTitle = fallbackTitle
-    seo.twitterTitle = fallbackTitle
+  // CMS often stores a bare "Home" title, or the older short homepage title.
+  const currentTitle = seo.title.trim()
+  if (
+    /^home$/i.test(currentTitle) ||
+    /^home\s*[|–-]/i.test(currentTitle) ||
+    currentTitle === LEGACY_HOME_TITLE
+  ) {
+    seo.title = FALLBACK_TITLE
+    seo.ogTitle = FALLBACK_TITLE
+    seo.twitterTitle = FALLBACK_TITLE
   }
-  if (!text(page.namasteSeo?.metaDescription)) seo.description = FALLBACK_DESCRIPTION
+  const currentDescription = seo.description.trim()
+  if (!text(page.namasteSeo?.metaDescription) || currentDescription === LEGACY_HOME_DESCRIPTION) {
+    seo.description = FALLBACK_DESCRIPTION
+    seo.ogDescription = FALLBACK_DESCRIPTION
+    seo.twitterDescription = FALLBACK_DESCRIPTION
+  }
 
   return {
     seo,
