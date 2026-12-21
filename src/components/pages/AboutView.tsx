@@ -3,7 +3,8 @@ import { ArrowRightIcon } from "@/components/icons"
 import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
-import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
+import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
+import { SITE_URL } from "@/lib/site"
 import type { AboutPage, FounderPage } from "@/lib/wp/pages"
 
 export function AboutView({ page }: { page: AboutPage }) {
@@ -182,8 +183,8 @@ export function FounderView({ page }: { page: FounderPage }) {
             name: "Suryabhan Singh Purawat",
             alternateName: "Sunny",
             jobTitle: "Founder",
-            worksFor: { "@id": "https://namasteindia24.com/#organization" },
-            url: "https://namasteindia24.com/about-me/",
+            worksFor: { "@id": organizationId },
+            url: `${SITE_URL}/about-me/`,
           },
         )}
       />

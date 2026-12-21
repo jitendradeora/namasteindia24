@@ -38,6 +38,26 @@ function withSlash(path: string) {
   return path.endsWith("/") ? path : `${path}/`
 }
 
+function slugifyParam(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+}
+
+function friendlySearch(path: string, search: string) {
+  if (!search || !path.startsWith("/contact-us")) return search
+  const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search)
+  const type = params.get("type")
+  if (type) {
+    const slug = slugifyParam(type)
+    if (slug) params.set("type", slug)
+  }
+  const next = params.toString()
+  return next ? `?${next}` : ""
+}
+
 /** Turn a WordPress menu or button URL into a frontend path. */
 export function frontendHref(raw: string | null | undefined): string {
   const value = (raw ?? "").trim()
@@ -63,5 +83,6 @@ export function frontendHref(raw: string | null | undefined): string {
   }
   if (!path.startsWith("/")) path = `/${path}`
 
-  return `${withSlash(path)}${parsed.search}${parsed.hash}`
+  const slashPath = withSlash(path)
+  return `${slashPath}${friendlySearch(slashPath, parsed.search)}${parsed.hash}`
 }

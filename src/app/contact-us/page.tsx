@@ -5,6 +5,7 @@ import { PageSchema } from "@/components/JsonLd"
 import { PageHero } from "@/components/PageHero"
 import { SiteShell } from "@/components/SiteShell"
 import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
+import { SITE_URL } from "@/lib/site"
 import { pageMetadata } from "@/lib/seo"
 import { getShell } from "@/lib/wp/content"
 import { getContactPage } from "@/lib/wp/pages"
@@ -108,7 +109,7 @@ export default async function ContactPage({
           {
             "@type": "ContactPage",
             name: page.hero.title || "Contact",
-            url: `https://namasteindia24.com${page.seo.path}`,
+            url: `${SITE_URL}${page.seo.path}`,
             mainEntity: { "@id": organizationId },
           },
         )}

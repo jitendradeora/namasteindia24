@@ -8,6 +8,28 @@ import { ArrowRightIcon } from "./icons"
 
 type Status = "idle" | "saving" | "saved" | "error"
 
+function slugifyEnquiry(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+}
+
+function resolveEnquiryType(initialType: string, enquiryTypes: string[]) {
+  if (enquiryTypes.includes(initialType)) return initialType
+  const slug = slugifyEnquiry(initialType)
+  if (slug) {
+    const match = enquiryTypes.find((option) => slugifyEnquiry(option) === slug)
+    if (match) return match
+    if (slug === "tailor-made") {
+      const tailor = enquiryTypes.find((option) => slugifyEnquiry(option) === "tailor-made-tour")
+      if (tailor) return tailor
+    }
+  }
+  return enquiryTypes[0] || ""
+}
+
 export function ContactForm({
   initialType = "",
   initialInterest = "",
@@ -26,7 +48,7 @@ export function ContactForm({
   const [sent, setSent] = useState(false)
   const [whatsappText, setWhatsappText] = useState("")
   const thanksRef = useRef<HTMLDivElement>(null)
-  const type = enquiryTypes.includes(initialType) ? initialType : enquiryTypes[0] || ""
+  const type = resolveEnquiryType(initialType, enquiryTypes)
 
   useEffect(() => {
     if (!sent) return

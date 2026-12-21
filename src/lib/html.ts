@@ -8,5 +8,6 @@ export function prepareHtml(html: string) {
     .replace(/(\s(?:href|src)\s*=\s*["'])\s*javascript:[^"']*/gi, "$1#")
     .replace(/<p[^>]*>\s*<\/p>/g, "")
     .replace(/\sclass="wp-block-[^"]*"/g, "")
+    .replaceAll("https://www.namasteindia24.com", "")
     .replaceAll("https://namasteindia24.com", "")
 }

@@ -188,7 +188,7 @@ export function TourView({ tour }: { tour: CmsTour }) {
           </div>
           <Link
             className="button"
-            href={`/contact-us/?type=Tour%20enquiry&interest=${encodeURIComponent(tour.name)}`}
+            href={`/contact-us/?type=tour-enquiry&interest=${encodeURIComponent(tour.name)}`}
             {...trackAttrs({
               buttonName: "Talk to a local expert",
               buttonId: "tour-enquiry",

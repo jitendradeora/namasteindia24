@@ -4,7 +4,7 @@
 
 The company is based in Udaipur, Rajasthan. The public site is English only. Visitors browse tours, the travel journal, the gallery, and the founder story, then send a contact or newsletter enquiry.
 
-This file follows the [llms.txt](https://llmstxt.org/) convention. It describes the public website at [https://namasteindia24.com/](https://namasteindia24.com/). `www.namasteindia24.com` is the same site.
+This file follows the [llms.txt](https://llmstxt.org/) convention. It describes the public website at [https://www.namasteindia24.com/](https://www.namasteindia24.com/).
 
 **Public routes**
 
@@ -48,33 +48,33 @@ Tour regions are India & Nepal, Rajasthan, Gujarat, and North India. `/our-blogs
 
 ## Public pages
 
-- [Home](https://namasteindia24.com/): India and Nepal tour homepage.
-- [India tours](https://namasteindia24.com/india-tour/): Tours in the India category.
-- [Nepal tours](https://namasteindia24.com/nepal-tour/): Tours in the Nepal category.
-- [About us](https://namasteindia24.com/about-us/): Company story and values.
-- [Meet Sunny](https://namasteindia24.com/about-me/): Founder profile.
-- [Gallery](https://namasteindia24.com/our-gallery/): Journey photographs.
-- [Journal](https://namasteindia24.com/blogs/): Travel articles.
-- [Contact](https://namasteindia24.com/contact-us/): Enquiry form and contact details.
-- [FAQ](https://namasteindia24.com/faq/): Booking and travel questions.
-- [Terms and conditions](https://namasteindia24.com/terms-and-conditions/): Booking terms.
-- [Privacy policy](https://namasteindia24.com/privacy-policy/): Privacy notice.
+- [Home](https://www.namasteindia24.com/): India and Nepal tour homepage.
+- [India tours](https://www.namasteindia24.com/india-tour/): Tours in the India category.
+- [Nepal tours](https://www.namasteindia24.com/nepal-tour/): Tours in the Nepal category.
+- [About us](https://www.namasteindia24.com/about-us/): Company story and values.
+- [Meet Sunny](https://www.namasteindia24.com/about-me/): Founder profile.
+- [Gallery](https://www.namasteindia24.com/our-gallery/): Journey photographs.
+- [Journal](https://www.namasteindia24.com/blogs/): Travel articles.
+- [Contact](https://www.namasteindia24.com/contact-us/): Enquiry form and contact details.
+- [FAQ](https://www.namasteindia24.com/faq/): Booking and travel questions.
+- [Terms and conditions](https://www.namasteindia24.com/terms-and-conditions/): Booking terms.
+- [Privacy policy](https://www.namasteindia24.com/privacy-policy/): Privacy notice.
 
 ## Tours
 
-- [Tour Rajasthan](https://namasteindia24.com/tour-rajasthan-22-days/): 22-day Rajasthan itinerary.
-- [Gujarat Heritage Safari](https://namasteindia24.com/tour-india-gujarat-22-days/): 22-day Gujarat itinerary.
-- [North India Trip](https://namasteindia24.com/north-india-trip-22-days/): 22-day North India itinerary.
-- [Royal India Journey](https://namasteindia24.com/tour-india-15-days/): 15-day India itinerary.
-- [Tour India & Nepal](https://namasteindia24.com/tour-india-nepal-22-days/): 22-day India and Nepal itinerary.
-- [Grand India & Nepal](https://namasteindia24.com/tour-india-rajasthan-nepal-30-days/): 30-day India, Rajasthan, and Nepal itinerary.
+- [Tour Rajasthan](https://www.namasteindia24.com/tour-rajasthan-22-days/): 22-day Rajasthan itinerary.
+- [Gujarat Heritage Safari](https://www.namasteindia24.com/tour-india-gujarat-22-days/): 22-day Gujarat itinerary.
+- [North India Trip](https://www.namasteindia24.com/north-india-trip-22-days/): 22-day North India itinerary.
+- [Royal India Journey](https://www.namasteindia24.com/tour-india-15-days/): 15-day India itinerary.
+- [Tour India & Nepal](https://www.namasteindia24.com/tour-india-nepal-22-days/): 22-day India and Nepal itinerary.
+- [Grand India & Nepal](https://www.namasteindia24.com/tour-india-rajasthan-nepal-30-days/): 30-day India, Rajasthan, and Nepal itinerary.
 
 ## Journal
 
-- [Nepal Trip Planning Guide](https://namasteindia24.com/nepal-trip-planning-guide/): Destinations, experiences, packages, and travel tips.
+- [Nepal Trip Planning Guide](https://www.namasteindia24.com/nepal-trip-planning-guide/): Destinations, experiences, packages, and travel tips.
 
 ## Machine-readable files
 
-- [Sitemap](https://namasteindia24.com/sitemap.xml): Public URLs for pages, tours, and journal entries.
-- [Robots](https://namasteindia24.com/robots.txt): Crawler rules, with the sitemap URL.
-- [This file](https://namasteindia24.com/llms.txt): Public site guide for language models.
+- [Sitemap](https://www.namasteindia24.com/sitemap.xml): Public URLs for pages, tours, and journal entries.
+- [Robots](https://www.namasteindia24.com/robots.txt): Crawler rules, with the sitemap URL.
+- [This file](https://www.namasteindia24.com/llms.txt): Public site guide for language models.

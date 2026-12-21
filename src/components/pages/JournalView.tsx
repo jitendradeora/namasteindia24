@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { trackAttrs, trackId } from "@/lib/analytics"
 import { breadcrumb, jsonGraph, webPage } from "@/lib/schema"
+import { SITE_URL } from "@/lib/site"
 import { ArrowRightIcon } from "@/components/icons"
 import { CoverImage } from "@/components/CoverImage"
 import { PageSchema } from "@/components/JsonLd"
@@ -83,7 +84,7 @@ export function JournalView({ page }: { page: JournalPageContent }) {
               "@type": "BlogPosting",
               headline: entry.title,
               datePublished: entry.date,
-              url: `https://namasteindia24.com/${entry.slug}/`,
+              url: `${SITE_URL}/${entry.slug}/`,
             })),
           },
           breadcrumb([
