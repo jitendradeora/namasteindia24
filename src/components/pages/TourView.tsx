@@ -3,6 +3,7 @@ import { trackAttrs } from "@/lib/analytics"
 import { breadcrumb, jsonGraph, organizationId, webPage } from "@/lib/schema"
 import { SITE_URL } from "@/lib/site"
 import { euroAmount, type CmsTour } from "@/lib/wp/tours"
+import { slugifyParam } from "@/lib/wp/urls"
 import { ArrowRightIcon, CheckIcon, CloseIcon } from "@/components/icons"
 import { DayAccordion } from "@/components/DayAccordion"
 import { PageSchema } from "@/components/JsonLd"
@@ -188,7 +189,7 @@ export function TourView({ tour }: { tour: CmsTour }) {
           </div>
           <Link
             className="button"
-            href={`/contact-us/?type=tour-enquiry&interest=${encodeURIComponent(tour.name)}`}
+            href={`/contact-us/?type=tour-enquiry&interest=${encodeURIComponent(slugifyParam(tour.name))}`}
             {...trackAttrs({
               buttonName: "Talk to a local expert",
               buttonId: "tour-enquiry",

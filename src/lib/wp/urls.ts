@@ -38,7 +38,7 @@ function withSlash(path: string) {
   return path.endsWith("/") ? path : `${path}/`
 }
 
-function slugifyParam(value: string) {
+export function slugifyParam(value: string) {
   return value
     .trim()
     .toLowerCase()
@@ -53,6 +53,11 @@ function friendlySearch(path: string, search: string) {
   if (type) {
     const slug = slugifyParam(type)
     if (slug) params.set("type", slug)
+  }
+  const interest = params.get("interest")
+  if (interest) {
+    const slug = slugifyParam(interest)
+    if (slug) params.set("interest", slug)
   }
   const next = params.toString()
   return next ? `?${next}` : ""

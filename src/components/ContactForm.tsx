@@ -16,6 +16,17 @@ function slugifyEnquiry(value: string) {
     .replace(/^-|-$/g, "")
 }
 
+function readableInterest(value: string) {
+  const trimmed = value.trim()
+  if (!trimmed) return ""
+  if (/\s/.test(trimmed) || !trimmed.includes("-")) return trimmed
+  return trimmed
+    .split("-")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ")
+}
+
 function resolveEnquiryType(initialType: string, enquiryTypes: string[]) {
   if (enquiryTypes.includes(initialType)) return initialType
   const slug = slugifyEnquiry(initialType)
@@ -49,6 +60,7 @@ export function ContactForm({
   const [whatsappText, setWhatsappText] = useState("")
   const thanksRef = useRef<HTMLDivElement>(null)
   const type = resolveEnquiryType(initialType, enquiryTypes)
+  const interest = readableInterest(initialInterest)
 
   useEffect(() => {
     if (!sent) return
@@ -114,7 +126,7 @@ export function ContactForm({
     }
 
     const tourName =
-      initialInterest && fields.interest === initialInterest ? publicLabel(initialInterest, 120) : ""
+      interest && fields.interest === interest ? publicLabel(interest, 120) : ""
     pushToDataLayer("generate_lead", {
       form_name: "contact_enquiry",
       form_location: "Contact page",
@@ -216,7 +228,7 @@ export function ContactForm({
       </label>
       <label>
         Journey of interest (optional)
-        <input name="interest" defaultValue={initialInterest} placeholder="Tour name or destination" />
+        <input name="interest" defaultValue={interest} placeholder="Tour name or destination" />
       </label>
       <label>
         Preferred travel dates (optional)
