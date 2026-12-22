@@ -3,8 +3,10 @@
 import { FormEvent, useEffect, useRef, useState } from "react"
 import { publicLabel, pushToDataLayer, trackAttrs } from "@/lib/analytics"
 import { withBasePath } from "@/lib/base-path"
+import { DateRangeField } from "./DateRangeField"
 import { TurnstileField } from "./TurnstileField"
 import { ArrowRightIcon } from "./icons"
+import { enquiryMaxDate, enquiryMinDate, isEnquiryDateValue } from "@/lib/travel-dates"
 
 type Status = "idle" | "saving" | "saved" | "error"
 
@@ -88,6 +90,11 @@ export function ContactForm({
       dates: String(data.get("dates") ?? "").trim(),
       travellers: String(data.get("travellers") ?? "").trim(),
       message: String(data.get("message") ?? "").trim(),
+    }
+    if (fields.dates && !isEnquiryDateValue(fields.dates)) {
+      setStatus("error")
+      setNote("Select the preferred travel dates from the calendar.")
+      return
     }
     if (!turnstileToken) {
       setStatus("error")
@@ -232,7 +239,11 @@ export function ContactForm({
       </label>
       <label>
         Preferred travel dates (optional)
-        <input name="dates" placeholder="Month, year, or exact dates" />
+        <DateRangeField
+          minDate={enquiryMinDate()}
+          maxDate={enquiryMaxDate()}
+          placeholder="Select dates"
+        />
       </label>
       <label>
         Number of travellers (optional)

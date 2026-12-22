@@ -7,6 +7,7 @@ const STATIC_SLUGS = new Set([
   "blogs",
   "contact-us",
   "faq",
+  "feedback",
   "india-tour",
   "nepal-tour",
   "our-gallery",

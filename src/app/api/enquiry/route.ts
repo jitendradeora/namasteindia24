@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { subscribeNewsletter } from "@/lib/brevo"
 import { env } from "@/lib/env"
 import { verifyTurnstile } from "@/lib/turnstile"
+import { isEnquiryDateValue } from "@/lib/travel-dates"
 
 type EnquiryBody = {
   source?: unknown

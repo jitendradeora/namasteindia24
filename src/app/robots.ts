@@ -40,7 +40,7 @@ function rulesFromText(text: string): Rule[] {
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const fallback: MetadataRoute.Robots = {
-    rules: { userAgent: "*", allow: "/" },
+    rules: { userAgent: "*", allow: "/", disallow: ["/feedback", "/feedback/"] },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   }
@@ -51,8 +51,21 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       }
     `)
     const rules = rulesFromText(data.namasteSeoSettings?.robotsTxt ?? "")
-    if (rules.length === 0) return fallback
-    return { rules, sitemap: `${SITE_URL}/sitemap.xml`, host: SITE_URL }
+    if (rules.length === 0) {
+      return {
+        ...fallback,
+        rules: { userAgent: "*", allow: "/", disallow: ["/feedback", "/feedback/"] },
+      }
+    }
+    const withFeedback = rules.map((rule) => {
+      const existing = Array.isArray(rule.disallow) ? rule.disallow : rule.disallow ? [rule.disallow] : []
+      const disallow = [...existing]
+      if (!disallow.includes("/feedback") && !disallow.includes("/feedback/")) {
+        disallow.push("/feedback/")
+      }
+      return { ...rule, disallow }
+    })
+    return { rules: withFeedback, sitemap: `${SITE_URL}/sitemap.xml`, host: SITE_URL }
   } catch {
     return fallback
   }
